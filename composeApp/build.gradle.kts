@@ -21,6 +21,16 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.androidx.lifecycle.viewmodel)
             implementation(libs.androidx.lifecycle.runtime.compose)
+
+            implementation(libs.gitlive.firebase.firestore)
+            implementation(libs.koin.core)
+            implementation(project.dependencies.platform(libs.koin.bom))
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serilization.json)
+            implementation(libs.androidx.navigation.compose)
+//            implementation(libs.material.icons.extended) generan un error en la durante la ejecución
         }
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
