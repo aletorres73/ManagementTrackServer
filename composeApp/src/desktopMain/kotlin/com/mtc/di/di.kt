@@ -1,7 +1,11 @@
-package com.mtc.domain.di
+package com.mtc.di
 
-import com.mtc.domain.remote.StockRepository
+import com.mtc.domain.repositories.StockRepository
 import com.mtc.domain.service.StockService
+import com.mtc.domain.uses_cases.CheckStockIdUseCase
+import com.mtc.domain.uses_cases.GetStockDetailUseCase
+import com.mtc.domain.uses_cases.GetStockUseCase
+import com.mtc.domain.uses_cases.SaveStockIdUseCase
 import com.mtc.ui.screens.stock.StockViewModel
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.FirebaseFirestore
@@ -14,6 +18,11 @@ import org.koin.dsl.module
 
 val appModule = module {
     single<FirebaseFirestore> { Firebase.firestore }
+
+    single<GetStockUseCase> { GetStockUseCase(get()) }
+    single<SaveStockIdUseCase> { SaveStockIdUseCase(get()) }
+    single<GetStockDetailUseCase> { GetStockDetailUseCase(get()) }
+    single<CheckStockIdUseCase> { CheckStockIdUseCase(get()) }
 
     /*    single<HomeUseCase.GetAllFactories> { get<HomeUseCase>().GetAllFactories() }
 
@@ -35,9 +44,18 @@ val dataModule = module {
 ////services
     factoryOf(::StockService)
 ////repositories
-    factoryOf(::StockRepository)
+//    factoryOf(::StockRepository)
+    single {
+        StockRepository(
+            service = get(), // Inyectar StockService
+            stockId = "" // Valor inicial para stockId
+        )
+    }
 //// use cases
-//    factoryOf(::OrdersUseCase)
+    factoryOf(::GetStockUseCase)
+    factoryOf(::SaveStockIdUseCase)
+    factoryOf(::GetStockDetailUseCase)
+    factoryOf(::CheckStockIdUseCase)
 //    factoryOf(::BuyOrderUseCase)
 //    factoryOf(::HomeUseCase)
 //    factoryOf(::PaymentConditionsUseCase)

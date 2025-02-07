@@ -1,4 +1,4 @@
-package com.mtc.data.model
+package com.mtc.data.models
 
 data class StockDetail(
     val id: String,

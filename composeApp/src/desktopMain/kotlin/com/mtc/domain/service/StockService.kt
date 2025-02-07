@@ -1,8 +1,8 @@
 package com.mtc.domain.service
 
 import android.util.Log
-import com.mtc.data.remote.RemoteResultStock
-import com.mtc.data.remote.RemoteResultStockDetail
+import com.mtc.data.remote_models.RemoteResultStock
+import com.mtc.data.remote_models.RemoteResultStockDetail
 import dev.gitlive.firebase.firestore.FieldPath
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 
@@ -37,10 +37,10 @@ class StockService(private val db: FirebaseFirestore) {
                 .get()
                 .documents
                 .map { it.data<RemoteResultStockDetail>() }
-            Log.i("getStockDetailCollection", "Data from firestore: $data")
+            println("Data from getStockDetailCollection: $data")
             data
         } catch (e: Exception) {
-            Log.e("getStockDetailCollection", "firestore getCollections: ", e)
+            println("Error fetching data from getStockDetailCollection: $e")
             emptyList()
         }
     }
@@ -55,10 +55,10 @@ class StockService(private val db: FirebaseFirestore) {
                 .documents
                 .map { it.data<RemoteResultStock>() }
                 .first()
-            Log.i("firestore", "Data from getStockArticleInfo: $data")
+            println("Data from getStockArticleInfo: $data")
             data
         } catch (e: Exception) {
-            Log.e("firestore", "Error fetching data from getStockArticleInfo", e)
+            println("Error fetching data from getStockArticleInfo: $e")
             RemoteResultStock()
         }
     }

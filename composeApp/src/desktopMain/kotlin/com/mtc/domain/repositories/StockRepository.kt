@@ -1,13 +1,16 @@
-package com.mtc.domain.remote
+package com.mtc.domain.repositories
 
-import com.mtc.data.model.StockDetail
-import com.mtc.data.model.StockModel
-import com.mtc.data.remote.toStockDetailModel
-import com.mtc.data.remote.toStockModel
+import com.mtc.data.models.StockDetail
+import com.mtc.data.models.StockModel
+import com.mtc.data.remote_models.toStockDetailModel
+import com.mtc.data.remote_models.toStockModel
 import com.mtc.domain.service.StockService
 
-class StockRepository(private val service: StockService) {
-    lateinit var stockId: String
+class StockRepository(
+    private val service: StockService,
+    var stockId: String
+) {
+    //    private var stockId = ""
     suspend fun fetchStockBySeason(onSeason: Boolean): List<StockModel> {
         return service.getStockCollectionByField(
             field = "TEMPORADA ACTUAL",
@@ -25,6 +28,13 @@ class StockRepository(private val service: StockService) {
     }
 
     fun saveStockId(key: String) {
-        stockId = key
+        if (key == stockId)
+            println("ya se guardo")
+        else
+            stockId = key
+    }
+
+    fun checkStockId(key: String): Boolean {
+        return stockId != key
     }
 }

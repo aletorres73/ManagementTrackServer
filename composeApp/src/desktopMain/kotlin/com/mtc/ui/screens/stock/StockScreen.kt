@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -34,16 +34,16 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.ui.screens.stock.SearchbarTopBar
-import com.mtc.ui.common.LoadingIndicator
 import com.mtc.ui.common.MainTopAppBar
 import com.mtc.ui.common.Screen
+import com.mtc.ui.screens.stock_detail.StockDetailItem
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 
 @OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
 fun StockScreen(
-    onStockClick: (String) -> Unit = {},
+//    onStockClick: (String) -> Unit = {},
     vm: StockViewModel = koinViewModel()
 ) {
     val query = vm.state.query
@@ -53,6 +53,16 @@ fun StockScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     var showDialog by remember { mutableStateOf(false) }
+    var isArticleClicked by remember { mutableStateOf(false) }
+    var stockId by remember { mutableStateOf("") }
+
+    /*fun checkStockId(id: String) {
+        isArticleClicked = if (stockId == id)
+            !isArticleClicked
+        else
+            true
+        stockId = id
+    }*/
 
     Screen {
         Scaffold(
@@ -113,33 +123,47 @@ fun StockScreen(
             }
 
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
+                modifier = Modifier.fillMaxSize().padding(padding),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 TabRow(selectedTabIndex = state.selectedTabIndex) {
                     tabs.forEachIndexed { index, title ->
                         Tab(
                             selected = state.selectedTabIndex == index,
-                            onClick = { vm.setSelectedTabIndex(index) },
+                            onClick = {
+                                vm.setSelectedTabIndex(index)
+                                vm.cleanStockDetailList()
+                            },
                             text = { Text(text = title) },
                         )
                     }
                 }
-                when (state.selectedTabIndex) {
-                    0 -> {
-                        ShowSeason(state) { name, id ->
-                            vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                            onStockClick(name)
-                            vm.saveStockId(id)
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        when (state.selectedTabIndex) {
+                            0 -> {
+                                ShowSeason(state) { id ->
+                                    vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                                    vm.getStockDetail(id)
+                                    vm.saveStockId(id)
+                                }
+                            }
+
+                            1 -> {
+                                ShowSeason(state) { id ->
+                                    vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                                    vm.getStockDetail(id)
+                                    vm.saveStockId(id)
+                                }
+                            }
                         }
                     }
-
-                    1 -> {
-                        ShowSeason(state) { name, id ->
-                            vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                            onStockClick(name)
-                            vm.saveStockId(id)
+                    Column(modifier = Modifier.weight(1f)) {
+                        AnimatedVisibility(!state.loadingStockDetail) {
+                            GetStockDetailList(state)
                         }
                     }
                 }
@@ -150,41 +174,15 @@ fun StockScreen(
 
 
 @Composable
-private fun ShowSeason(
-    state: StockViewModel.UiState,
-    callback: (name: String, id: String) -> Unit
-) {
-    LoadingIndicator(enabled = state.loading)
-    /*
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(120.dp),
-            contentPadding = PaddingValues(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            items(state.stock, key = { it.id }) {
-                StockItem(
-                    stock = it,
-                    onStockClick = { callback(it.name, it.id) }
-                )
-            }
-        }
-    */
+private fun GetStockDetailList(state: StockViewModel.UiState) {
     LazyColumn(
         modifier = Modifier.fillMaxHeight().padding(horizontal = 18.dp),
         contentPadding = PaddingValues(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
         horizontalAlignment = Alignment.Start
     ) {
-        items(state.stock, key = { it.id }) {
-            Box(
-                modifier = Modifier.width(580.dp),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                StockItem(
-                    stock = it,
-                    onStockClick = { callback(it.name, it.id) }
-                )
-            }
+        items(state.sockDetail, key = { it.idStock }) { stockDetail ->
+            StockDetailItem(stockDetail = stockDetail)
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.mtc.ui.screens.stock
 
 import androidx.compose.desktop.ui.tooling.preview.Preview
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,12 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mtc.data.model.StockModel
+import com.mtc.data.models.StockModel
 
 @Composable
 fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
     Column(
-//        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.clickable { onStockClick() },
         horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(1.dp)
     ) {
