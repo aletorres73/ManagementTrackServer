@@ -9,12 +9,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -154,16 +155,36 @@ private fun ShowSeason(
     callback: (name: String, id: String) -> Unit
 ) {
     LoadingIndicator(enabled = state.loading)
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(120.dp),
+    /*
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(120.dp),
+            contentPadding = PaddingValues(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            items(state.stock, key = { it.id }) {
+                StockItem(
+                    stock = it,
+                    onStockClick = { callback(it.name, it.id) }
+                )
+            }
+        }
+    */
+    LazyColumn(
+        modifier = Modifier.fillMaxHeight().padding(horizontal = 18.dp),
         contentPadding = PaddingValues(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalAlignment = Alignment.Start
     ) {
         items(state.stock, key = { it.id }) {
-            StockItem(
-                stock = it,
-                onStockClick = { callback(it.name, it.id) }
-            )
+            Box(
+                modifier = Modifier.width(580.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                StockItem(
+                    stock = it,
+                    onStockClick = { callback(it.name, it.id) }
+                )
+            }
         }
     }
 }

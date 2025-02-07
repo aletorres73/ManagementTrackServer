@@ -58,7 +58,7 @@ fun main() = application {
         title = "ManagementTrackServer",
         state = WindowState(
             size = DpSize(1200.dp, 780.dp),
-            position = WindowPosition(Alignment.CenterStart)
+            position = WindowPosition(Alignment.Center)
         )
     ) {
         App()

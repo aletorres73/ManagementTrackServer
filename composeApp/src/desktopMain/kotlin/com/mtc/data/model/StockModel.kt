@@ -7,5 +7,6 @@ data class StockModel(
     var image: String = "",
     var module: Map<String, Int> = mapOf(),
     var price: Int = 0,
-    var onSeason: Boolean = false
+    var onSeason: Boolean = false,
+    var comments: String = "",
 )
