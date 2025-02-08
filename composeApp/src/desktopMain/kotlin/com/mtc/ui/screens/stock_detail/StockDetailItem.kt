@@ -25,7 +25,7 @@ fun StockDetailItem(stockDetail: StockDetail) {
         modifier = Modifier
             .fillMaxWidth()
             .background(Color.LightGray)
-            .padding(10.dp),
+            .padding(6.dp),
         horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         SetImageStock(image = stockDetail.image)

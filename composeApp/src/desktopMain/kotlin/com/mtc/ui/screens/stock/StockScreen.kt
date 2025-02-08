@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
@@ -49,20 +52,8 @@ fun StockScreen(
     val query = vm.state.query
     val isSearchBarVisible = vm.state.isSearchBarVisible
     val focusRequester = remember { FocusRequester() }
-
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-
     var showDialog by remember { mutableStateOf(false) }
-    var isArticleClicked by remember { mutableStateOf(false) }
-    var stockId by remember { mutableStateOf("") }
-
-    /*fun checkStockId(id: String) {
-        isArticleClicked = if (stockId == id)
-            !isArticleClicked
-        else
-            true
-        stockId = id
-    }*/
 
     Screen {
         Scaffold(
@@ -139,7 +130,8 @@ fun StockScreen(
                     }
                 }
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.padding(horizontal = 28.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
@@ -175,14 +167,27 @@ fun StockScreen(
 
 @Composable
 private fun GetStockDetailList(state: StockViewModel.UiState) {
-    LazyColumn(
-        modifier = Modifier.fillMaxHeight().padding(horizontal = 18.dp),
-        contentPadding = PaddingValues(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        horizontalAlignment = Alignment.Start
+    val stateList = rememberLazyListState()
+    Box(
+        modifier = Modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
     ) {
-        items(state.sockDetail, key = { it.idStock }) { stockDetail ->
-            StockDetailItem(stockDetail = stockDetail)
+        LazyColumn(
+            state = stateList,
+            modifier = Modifier.fillMaxHeight().padding(horizontal = 18.dp),
+            contentPadding = PaddingValues(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            items(state.sockDetail, key = { it.idStock }) { stockDetail ->
+                Box(
+                    contentAlignment = Alignment.CenterStart
+                ) { StockDetailItem(stockDetail = stockDetail) }
+            }
         }
+        VerticalScrollbar(
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+            adapter = rememberScrollbarAdapter(stateList)
+        )
     }
 }

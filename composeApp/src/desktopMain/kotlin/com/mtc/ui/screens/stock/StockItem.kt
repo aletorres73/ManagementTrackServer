@@ -3,6 +3,7 @@ package com.mtc.ui.screens.stock
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,10 +46,10 @@ fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+//                    horizontalArrangement = Arrangement.SpaceAround,
                 ) {
-                    GetStockModule(stock)
-                    GetTotalAmount(stock)
+                    Box(modifier = Modifier.weight(1.5f)) { GetStockModule(stock) }
+                    Box(modifier = Modifier.weight(1f)) { GetTotalAmount(stock) }
                 }
                 HorizontalDivider()
                 GetArticleComments(stock)
