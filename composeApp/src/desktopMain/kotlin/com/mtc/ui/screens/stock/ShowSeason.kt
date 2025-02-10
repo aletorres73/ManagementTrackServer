@@ -25,7 +25,7 @@ fun ShowSeason(
     val stateList = rememberLazyListState()
     Box(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.TopCenter
     ) {
         LoadingIndicator(enabled = state.loading)
         LazyColumn(
@@ -37,7 +37,6 @@ fun ShowSeason(
         ) {
             items(state.stock, key = { it.id }) {
                 Box(
-//                    modifier = Modifier.width(580.dp),
                     contentAlignment = Alignment.CenterStart
                 ) {
                     StockItem(

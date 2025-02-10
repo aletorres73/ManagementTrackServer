@@ -46,7 +46,6 @@ import org.koin.core.annotation.KoinExperimentalAPI
 @OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
 fun StockScreen(
-//    onStockClick: (String) -> Unit = {},
     vm: StockViewModel = koinViewModel()
 ) {
     val query = vm.state.query
