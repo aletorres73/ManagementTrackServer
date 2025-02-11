@@ -46,7 +46,6 @@ kotlin {
     }
 }
 
-
 compose.desktop {
     application {
         mainClass = "com.mtc.MainKt"

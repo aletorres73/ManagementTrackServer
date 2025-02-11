@@ -95,7 +95,8 @@ fun StockScreen(
                             onSearchIconClick = {
                                 vm.onSaveSearchBarVisibility(vm.isQueryEmpty())
                             },
-                            onSignOutUser = { showDialog = true }
+                            onSignOutUser = { showDialog = true },
+                            onMenuItemClick = {}
                         )
                     }
                 }
