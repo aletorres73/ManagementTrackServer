@@ -2,11 +2,15 @@ package com.mtc.ui.screens.stock_detail
 
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Text
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
@@ -29,9 +33,7 @@ fun StockDetailItem(stockDetail: StockDetail) {
         horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         SetImageStock(image = stockDetail.image)
-        Column(
-
-        ) {
+        Column {
             SetInfoDetailStock(stockDetail)
         }
     }
@@ -39,7 +41,9 @@ fun StockDetailItem(stockDetail: StockDetail) {
 
 @Composable
 fun SetInfoDetailStock(detail: StockDetail) {
-    Column {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -55,13 +59,65 @@ fun SetInfoDetailStock(detail: StockDetail) {
             SetTextInfoDetailStock("A despachar:", detail.notDispatched.toString())
         }
         SetTextInfoDetailStock("Semáforo de Stock")
+        SetLightTraffic(detail.stock)
     }
 }
 
 @Composable
+fun SetLightTraffic(stockDetail: Int) {
+    when (stockDetail) {
+        in 0..5 -> {
+            IconLightTraffic(redColor = true)
+        }
+
+        in 5..10 -> {
+            IconLightTraffic(yellowColor = true)
+        }
+
+        else -> {
+            IconLightTraffic(greenColor = true)
+        }
+    }
+}
+
+@Composable
+fun IconLightTraffic(
+    yellowColor: Boolean = false,
+    greenColor: Boolean = false,
+    redColor: Boolean = false
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(24.dp)
+    ) {
+        TrafficLightCircle(color = Color.Red, isOn = redColor)
+        TrafficLightCircle(color = Color.Yellow, isOn = yellowColor)
+        TrafficLightCircle(color = Color.Green, isOn = greenColor)
+    }
+}
+
+@Composable
+fun TrafficLightCircle(color: Color, isOn: Boolean) {
+    Box(
+        modifier = Modifier
+            .size(25.dp)
+            .background(
+                color = if (isOn) color else Color.Transparent,
+                shape = CircleShape
+            )
+            .border(
+                width = 1.dp,
+                color = Color.Black,
+                shape = CircleShape
+            )
+    )
+}
+
+
+@Composable
 fun SetTextInfoDetailStock(key: String, value: String = "") {
     Row(
-//        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
         Text(text = key, fontSize = 14.sp, fontWeight = FontWeight.Bold)
