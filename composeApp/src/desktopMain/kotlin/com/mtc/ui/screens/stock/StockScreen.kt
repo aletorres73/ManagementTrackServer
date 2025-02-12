@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.ui.screens.stock.SearchbarTopBar
+import com.mtc.domain.entities.MenuOptions
 import com.mtc.ui.common.MainTopAppBar
 import com.mtc.ui.common.Screen
 import com.mtc.ui.screens.stock_detail.StockDetailItem
@@ -47,7 +48,8 @@ import org.koin.core.annotation.KoinExperimentalAPI
 @OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
 fun StockScreen(
-    vm: StockViewModel = koinViewModel()
+    vm: StockViewModel = koinViewModel(),
+    onMenuItemClick: (MenuOptions) -> Unit
 ) {
     val query = vm.state.query
     val isSearchBarVisible = vm.state.isSearchBarVisible
@@ -93,11 +95,12 @@ fun StockScreen(
                         MainTopAppBar(
                             title = "ATYPICAL: We walk Different",
                             scrollBehavior = scrollBehavior,
+                            isDropdownMenuOn = true,
                             onSearchIconClick = {
                                 vm.onSaveSearchBarVisibility(vm.isQueryEmpty())
                             },
                             onSignOutUser = { showDialog = true },
-                            onMenuItemClick = {}
+                            onMenuItemClick = { onMenuItemClick(it) }
                         )
                     }
                 }

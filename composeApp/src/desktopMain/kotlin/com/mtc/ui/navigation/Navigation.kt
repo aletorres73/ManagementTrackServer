@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.mtc.domain.entities.MenuOptions
+import com.mtc.domain.entities.ScreenRoutes
 import com.mtc.ui.screens.stock.StockScreen
+import com.mtc.ui.screens.updatestock.UpdateStockScreen
 
 @Composable
 fun Navigation() {
@@ -12,7 +15,20 @@ fun Navigation() {
 
     NavHost(navController = navController, startDestination = ScreenRoutes.StockScreen.route) {
         composable(ScreenRoutes.StockScreen.route) {
-            StockScreen()
+            StockScreen(
+                onMenuItemClick = {
+                    when (it) {
+                        MenuOptions.UpdateStock -> {
+                            navController.navigate(ScreenRoutes.UpdateStockScreen.route)
+                        }
+                    }
+                }
+            )
+        }
+        composable(ScreenRoutes.UpdateStockScreen.route) {
+            UpdateStockScreen(
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

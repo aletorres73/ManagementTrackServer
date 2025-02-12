@@ -42,6 +42,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.cio)
             implementation(compose.components.uiToolingPreview)
+
         }
     }
 }

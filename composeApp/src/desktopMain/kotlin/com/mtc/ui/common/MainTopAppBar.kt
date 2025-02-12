@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mtc.domain.entities.MenuOptions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,11 +35,11 @@ fun MainTopAppBar(
     scrollBehavior: TopAppBarScrollBehavior,
     onBack: () -> Unit = {},
     isNavigationOn: Boolean = false,
+    isDropdownMenuOn: Boolean = false,
     onSearchIconClick: () -> Unit = {},
     onSignOutUser: () -> Unit = {},
-    onMenuItemClick: () -> Unit = {}
+    onMenuItemClick: (MenuOptions) -> Unit = {}
 ) {
-    var isMenuExpanded by remember { mutableStateOf(false) }
     TopAppBar(
         title = {
             Text(
@@ -50,29 +50,41 @@ fun MainTopAppBar(
         scrollBehavior = scrollBehavior,
         actions = {
             SearchButton(isNavigationOn, onSearchIconClick)
-            MenuButton { isMenuExpanded = !isMenuExpanded }
-            DropdownMenu(
-                expanded = isMenuExpanded,
-                onDismissRequest = { isMenuExpanded = false },
-            ) {
-                DropdownMenuItem(
-                    modifier = Modifier.width(240.dp),
-                    onClick = {
-                        onMenuItemClick()
-                        isMenuExpanded = false
-                    },
-                    text = {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Icon(imageVector = Icons.Default.Build, contentDescription = null)
-                            Text("Sincronizar Stock")
-                        }
-                    })
-            }
+            MenuOptions(isDropdownMenuOn, onMenuItemClick)
         },
         navigationIcon = {
             NavigationButton(isNavigationOn, onBack)
         }
     )
+}
+
+@Composable
+private fun MenuOptions(
+    isDropdownMenuOn: Boolean,
+    onMenuItemClick: (MenuOptions) -> Unit
+) {
+    var isMenuExpanded by remember { mutableStateOf(false) }
+
+    if (isDropdownMenuOn) {
+        MenuButton { isMenuExpanded = !isMenuExpanded }
+        DropdownMenu(
+            expanded = isMenuExpanded,
+            onDismissRequest = { isMenuExpanded = false },
+        ) {
+            DropdownMenuItem(
+                modifier = Modifier.width(240.dp),
+                onClick = {
+                    onMenuItemClick(MenuOptions.UpdateStock)
+                    isMenuExpanded = false
+                },
+                text = {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(imageVector = Icons.Default.Build, contentDescription = null)
+                        Text("Sincronizar Stock")
+                    }
+                })
+        }
+    }
 }
 
 @Composable
@@ -107,14 +119,6 @@ private fun MenuButton(onMenuIconClick: () -> Unit) {
             contentDescription = null,
         )
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Preview
-@Composable
-fun MainTopAppBarPreview() {
-    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    MainTopAppBar(title = "ATYPICAL: We walk Different", scrollBehavior = scrollBehavior)
 }
 
 @Preview

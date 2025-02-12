@@ -1,6 +1,6 @@
-package com.mtc.ui.navigation
+package com.mtc.domain.entities
 
 sealed class ScreenRoutes(val route: String) {
     data object StockScreen : ScreenRoutes("stock_screen")
-//    data object
+    data object UpdateStockScreen : ScreenRoutes("update_stock_screen")
 }
