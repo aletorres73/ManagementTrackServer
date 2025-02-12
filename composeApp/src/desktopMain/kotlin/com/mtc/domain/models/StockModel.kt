@@ -1,4 +1,4 @@
-package com.mtc.data.models
+package com.mtc.domain.models
 
 data class StockModel(
     var id: String = "",

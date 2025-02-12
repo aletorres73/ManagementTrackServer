@@ -1,10 +1,10 @@
 package com.mtc.domain.repositories
 
-import com.mtc.data.models.StockDetail
-import com.mtc.data.models.StockModel
 import com.mtc.data.remote_models.toStockDetailModel
 import com.mtc.data.remote_models.toStockModel
-import com.mtc.domain.service.StockService
+import com.mtc.data.remote_services.StockService
+import com.mtc.domain.models.StockDetail
+import com.mtc.domain.models.StockModel
 
 class StockRepository(
     private val service: StockService,

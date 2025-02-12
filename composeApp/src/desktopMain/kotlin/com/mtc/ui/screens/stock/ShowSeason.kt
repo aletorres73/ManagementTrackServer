@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mtc.ui.common.LoadingIndicator
+import com.mtc.ui.screens.viewmodels.StockViewModel
 
 @Composable
 fun ShowSeason(

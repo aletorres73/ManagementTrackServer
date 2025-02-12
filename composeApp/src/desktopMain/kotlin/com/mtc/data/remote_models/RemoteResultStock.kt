@@ -1,6 +1,6 @@
 package com.mtc.data.remote_models
 
-import com.mtc.data.models.StockModel
+import com.mtc.domain.models.StockModel
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

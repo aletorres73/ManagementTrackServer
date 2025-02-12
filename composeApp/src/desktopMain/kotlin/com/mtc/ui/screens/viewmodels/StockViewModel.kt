@@ -1,4 +1,4 @@
-package com.mtc.ui.screens.stock
+package com.mtc.ui.screens.viewmodels
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -6,8 +6,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.mtc.data.models.StockDetail
-import com.mtc.data.models.StockModel
+import com.mtc.domain.models.StockDetail
+import com.mtc.domain.models.StockModel
 import com.mtc.domain.uses_cases.CheckStockIdUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase

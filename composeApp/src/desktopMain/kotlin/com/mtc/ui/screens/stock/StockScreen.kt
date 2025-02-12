@@ -40,6 +40,7 @@ import com.example.atypicaltracker.ui.screens.stock.SearchbarTopBar
 import com.mtc.ui.common.MainTopAppBar
 import com.mtc.ui.common.Screen
 import com.mtc.ui.screens.stock_detail.StockDetailItem
+import com.mtc.ui.screens.viewmodels.StockViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 

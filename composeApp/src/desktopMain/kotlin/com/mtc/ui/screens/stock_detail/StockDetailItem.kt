@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mtc.data.models.StockDetail
+import com.mtc.domain.models.StockDetail
 import com.mtc.ui.screens.stock.SetImageStock
 
 
@@ -47,7 +47,7 @@ fun SetInfoDetailStock(detail: StockDetail) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SetTextInfoDetailStock("ID:", detail.id)
+            SetTextInfoDetailStock("ID:", detail.idStock)
             SetTextInfoDetailStock("Color:", detail.color)
         }
         HorizontalDivider(color = Color.Black, thickness = 1.dp)
@@ -58,7 +58,7 @@ fun SetInfoDetailStock(detail: StockDetail) {
             SetTextInfoDetailStock("Stock:", detail.stock.toString())
             SetTextInfoDetailStock("A despachar:", detail.notDispatched.toString())
         }
-        SetTextInfoDetailStock("Semáforo de Stock")
+        SetTextInfoDetailStock("Estado de Stock")
         SetLightTraffic(detail.stock)
     }
 }

@@ -1,6 +1,6 @@
 package com.mtc.domain.uses_cases
 
-import com.mtc.data.models.StockModel
+import com.mtc.domain.models.StockModel
 import com.mtc.domain.repositories.StockRepository
 
 

@@ -1,4 +1,4 @@
-package com.mtc.domain.service
+package com.mtc.data.remote_services
 
 import android.util.Log
 import com.mtc.data.remote_models.RemoteResultStock
