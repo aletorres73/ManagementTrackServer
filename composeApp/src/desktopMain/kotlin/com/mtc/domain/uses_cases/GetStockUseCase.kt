@@ -1,7 +1,7 @@
 package com.mtc.domain.uses_cases
 
+import com.mtc.data.datasource.repository.StockRepository
 import com.mtc.domain.models.StockModel
-import com.mtc.domain.repositories.StockRepository
 
 
 class GetStockUseCase(private val repository: StockRepository) {

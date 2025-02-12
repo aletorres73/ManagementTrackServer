@@ -1,7 +1,7 @@
 package com.mtc.di
 
-import com.mtc.data.remote_services.StockService
-import com.mtc.domain.repositories.StockRepository
+import com.mtc.data.datasource.repository.StockRepository
+import com.mtc.data.datasource.services.StockService
 import com.mtc.domain.uses_cases.CheckStockIdUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
@@ -10,45 +10,54 @@ import com.mtc.ui.screens.viewmodels.StockViewModel
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 import dev.gitlive.firebase.firestore.firestore
-import org.koin.compose.viewmodel.dsl.viewModelOf
+import org.koin.compose.viewmodel.dsl.viewModel
 import org.koin.core.context.startKoin
-import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 
-val appModule = module {
+// Módulo para la capa de datos (data)
+val dataModule = module {
+    // Configuración de Firebase
     single<FirebaseFirestore> { Firebase.firestore }
 
-    single<GetStockUseCase> { GetStockUseCase(get()) }
-    single<SaveStockIdUseCase> { SaveStockIdUseCase(get()) }
-    single<GetStockDetailUseCase> { GetStockDetailUseCase(get()) }
-    single<CheckStockIdUseCase> { CheckStockIdUseCase(get()) }
-}
+    // Servicios
+    factory { StockService(get()) } // Inyecta FirebaseFirestore
 
-val dataModule = module {
-////services
-    factoryOf(::StockService)
-////repositories
-    single {
+    // Repositorios
+    single<StockRepository> {
         StockRepository(
-            service = get(), // Inyectar StockService
-            stockId = "" // Valor inicial para stockId
+            service = get(),
+            stockId = "" // Inyecta StockService
         )
     }
-//// use cases
-    factoryOf(::GetStockUseCase)
-    factoryOf(::SaveStockIdUseCase)
-    factoryOf(::GetStockDetailUseCase)
-    factoryOf(::CheckStockIdUseCase)
 }
 
-val viewModelModule = module {
-    viewModelOf(::StockViewModel)
+// Módulo para la capa de dominio (domain)
+val domainModule = module {
+    // Casos de uso
+    factory<GetStockUseCase> { GetStockUseCase(get()) } // Inyecta StockRepository
+    factory<SaveStockIdUseCase> { SaveStockIdUseCase(get()) }
+    factory<GetStockDetailUseCase> { GetStockDetailUseCase(get()) }
+    factory<CheckStockIdUseCase> { CheckStockIdUseCase(get()) }
 }
 
+// Módulo para la capa de UI (ui)
+val uiModule = module {
+    // ViewModels
+    viewModel<StockViewModel> {
+        StockViewModel(
+            getStockUseCase = get(), // Inyecta GetStockUseCase
+            getStockDetailUseCase = get(), // Inyecta GetStockDetailUseCase
+            saveStockIdUseCase = get(), // Inyecta SaveStockIdUseCase
+            checkStockIdUseCase = get() // Inyecta CheckStockIdUseCase
+        )
+    }
+}
+
+// Inicialización de Koin
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
         config?.invoke(this)
-        modules(appModule, dataModule, viewModelModule)
+        modules(dataModule, domainModule, uiModule)
     }
 }

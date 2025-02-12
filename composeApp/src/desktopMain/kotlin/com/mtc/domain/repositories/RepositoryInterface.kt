@@ -1,0 +1,23 @@
+package com.mtc.domain.repositories
+
+import com.mtc.data.models.RemoteResultStock
+import com.mtc.data.models.RemoteResultStockDetail
+import com.mtc.domain.models.StockDetail
+import com.mtc.domain.models.StockModel
+
+interface RepositoryInterface {
+    suspend fun fetchStockBySeason(onSeason: Boolean): List<StockModel>
+
+    suspend fun fetchStockDetail(key: String): List<StockDetail>
+
+    suspend fun fetchArticleInfo(key: String): StockModel
+
+    fun saveStockId(key: String)
+
+    fun checkStockId(key: String): Boolean
+
+    fun RemoteResultStock.toDomain(): StockModel
+
+    fun RemoteResultStockDetail.toDomain(): StockDetail
+
+}

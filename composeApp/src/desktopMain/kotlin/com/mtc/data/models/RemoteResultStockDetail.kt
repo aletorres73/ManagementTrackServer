@@ -1,6 +1,5 @@
-package com.mtc.data.remote_models
+package com.mtc.data.models
 
-import com.mtc.domain.models.StockDetail
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -20,14 +19,4 @@ data class RemoteResultStockDetail(
     var image: String = "",
     @SerialName("POR DESPACHAR")
     var notDispatched: Int = 0,
-)
-
-fun RemoteResultStockDetail.toStockDetailModel() = StockDetail(
-    id = id,
-    idStock = idStock,
-    color = color,
-    production = production,
-    stock = stock,
-    image = image,
-    notDispatched = notDispatched,
 )

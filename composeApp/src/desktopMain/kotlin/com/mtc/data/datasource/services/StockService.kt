@@ -1,8 +1,8 @@
-package com.mtc.data.remote_services
+package com.mtc.data.datasource.services
 
 import android.util.Log
-import com.mtc.data.remote_models.RemoteResultStock
-import com.mtc.data.remote_models.RemoteResultStockDetail
+import com.mtc.data.models.RemoteResultStock
+import com.mtc.data.models.RemoteResultStockDetail
 import dev.gitlive.firebase.firestore.FieldPath
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 

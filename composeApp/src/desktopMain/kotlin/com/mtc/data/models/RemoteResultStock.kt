@@ -1,6 +1,5 @@
-package com.mtc.data.remote_models
+package com.mtc.data.models
 
-import com.mtc.domain.models.StockModel
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -20,15 +19,4 @@ data class RemoteResultStock(
     var price: Int = 0,
     @SerialName("TEMPORADA ACTUAL")
     var onSeason: Boolean = false
-)
-
-fun RemoteResultStock.toStockModel() = StockModel(
-    id = id,
-    stockId = stockId,
-    name = name,
-    image = image,
-    module = module,
-    price = price,
-    onSeason = onSeason
-
 )
