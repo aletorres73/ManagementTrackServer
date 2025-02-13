@@ -6,13 +6,17 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,6 +24,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
@@ -109,14 +114,12 @@ fun StockScreen(
         ) { padding ->
             val state = vm.state
             val tabs = listOf("New Season", "Preview Season")
-
             LaunchedEffect(state.selectedTabIndex) {
                 if (state.selectedTabIndex == 0)
                     vm.init(true)
                 else
                     vm.init(false)
             }
-
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -126,19 +129,30 @@ fun StockScreen(
                         Tab(
                             selected = state.selectedTabIndex == index,
                             onClick = {
-                                vm.setSelectedTabIndex(index)
-                                vm.cleanStockDetailList()
+                                if (state.selectedTabIndex != index) {
+                                    vm.setSelectedTabIndex(index)
+                                    vm.cleanStockDetailList()
+                                }
                             },
                             text = { Text(text = title) },
                         )
                     }
                 }
                 Row(
-                    modifier = Modifier.padding(horizontal = 28.dp),
+//                    modifier = Modifier.padding(horizontal = 28.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "ARTICULOS",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 8.dp)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                         when (state.selectedTabIndex) {
                             0 -> {
                                 ShowSeason(state) { id ->
@@ -158,6 +172,15 @@ fun StockScreen(
                         }
                     }
                     Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            "DETALLE ARTICULOS",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 8.dp)
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
                         AnimatedVisibility(!state.loadingStockDetail) {
                             GetStockDetailList(state)
                         }

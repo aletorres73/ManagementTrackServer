@@ -12,6 +12,8 @@ import com.mtc.domain.uses_cases.CheckStockIdUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
 import com.mtc.domain.uses_cases.SaveStockIdUseCase
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 class StockViewModel(
@@ -42,13 +44,31 @@ class StockViewModel(
 
     fun init(onSeason: Boolean) {
         viewModelScope.launch {
-            state = state.copy(
-                loading = true,
-                dataList = getStockUseCase(onSeason)
-            )
+            state = state.copy(loading = true)
+            // Fetch stock list in the background
+            val stockListDeferred = async(Dispatchers.IO) {
+                getStockUseCase(onSeason)
+            }
+            // Fetch stock list
+            val stockList = stockListDeferred.await()
+            // Update state with stock list
+            state = state.copy(dataList = stockList, stock = stockList)
+            // Fetch stock detail if list is not empty
+            if (stockList.isNotEmpty()) {
+                state = state.copy(loadingStockDetail = true)
+                // Fetch stock detail in the background
+                val stockDetailDeferred = async(Dispatchers.IO) {
+                    getStockDetailUseCase(stockList.first().id)
+                }
+                // Fetch stock detail
+                val stockDetailList = stockDetailDeferred.await()
+                // Update state with stock detail
+                state = state.copy(sockDetail = stockDetailList)
+            }
+            // Update loading states
             state = state.copy(
                 loading = false,
-                stock = state.dataList
+                loadingStockDetail = false,
             )
         }
     }

@@ -4,6 +4,7 @@ import com.mtc.data.models.RemoteResultStock
 import com.mtc.data.models.RemoteResultStockDetail
 import com.mtc.domain.models.StockDetail
 import com.mtc.domain.models.StockModel
+import java.io.File
 
 interface RepositoryInterface {
     suspend fun fetchStockBySeason(onSeason: Boolean): List<StockModel>
@@ -19,5 +20,7 @@ interface RepositoryInterface {
     fun RemoteResultStock.toDomain(): StockModel
 
     fun RemoteResultStockDetail.toDomain(): StockDetail
+
+    fun readExcelFile(file: File): List<List<String>>
 
 }

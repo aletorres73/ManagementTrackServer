@@ -1,16 +1,20 @@
 package com.mtc.di
 
 import com.mtc.data.datasource.repository.StockRepository
+import com.mtc.data.datasource.services.ExcelDataSource
 import com.mtc.data.datasource.services.StockService
 import com.mtc.domain.uses_cases.CheckStockIdUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
+import com.mtc.domain.uses_cases.ReadExcelUseCase
 import com.mtc.domain.uses_cases.SaveStockIdUseCase
 import com.mtc.ui.screens.viewmodels.StockViewModel
+import com.mtc.ui.screens.viewmodels.UpdateStockViewModel
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 import dev.gitlive.firebase.firestore.firestore
 import org.koin.compose.viewmodel.dsl.viewModel
+import org.koin.compose.viewmodel.dsl.viewModelOf
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
@@ -22,14 +26,24 @@ val dataModule = module {
 
     // Servicios
     factory { StockService(get()) } // Inyecta FirebaseFirestore
+    factory { ExcelDataSource() }
 
     // Repositorios
-    single<StockRepository> {
+    factory {
         StockRepository(
-            service = get(),
-            stockId = "" // Inyecta StockService
+            get(),
+            get(),
+            ""
         )
-    }
+    } // Inyecta StockService, ExcelDataSource y stockId  }
+    /*    factory <StockRepository> {
+            StockRepository(
+                service = get(),
+                excelDataSource = get(),
+                stockId = "" ,// Inyecta StockService,
+    //            excelData = emptyList() // Inyecta ExcelDataSource
+            )
+        }*/
 }
 
 // Módulo para la capa de dominio (domain)
@@ -39,6 +53,7 @@ val domainModule = module {
     factory<SaveStockIdUseCase> { SaveStockIdUseCase(get()) }
     factory<GetStockDetailUseCase> { GetStockDetailUseCase(get()) }
     factory<CheckStockIdUseCase> { CheckStockIdUseCase(get()) }
+    factory<ReadExcelUseCase> { ReadExcelUseCase(get()) }
 }
 
 // Módulo para la capa de UI (ui)
@@ -52,6 +67,7 @@ val uiModule = module {
             checkStockIdUseCase = get() // Inyecta CheckStockIdUseCase
         )
     }
+    viewModelOf(::UpdateStockViewModel)
 }
 
 // Inicialización de Koin

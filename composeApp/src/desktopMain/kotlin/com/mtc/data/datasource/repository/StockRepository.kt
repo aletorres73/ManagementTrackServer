@@ -1,15 +1,19 @@
 package com.mtc.data.datasource.repository
 
+import com.mtc.data.datasource.services.ExcelDataSource
 import com.mtc.data.datasource.services.StockService
 import com.mtc.data.models.RemoteResultStock
 import com.mtc.data.models.RemoteResultStockDetail
 import com.mtc.domain.models.StockDetail
 import com.mtc.domain.models.StockModel
 import com.mtc.domain.repositories.RepositoryInterface
+import java.io.File
 
 class StockRepository(
     private val service: StockService,
-    var stockId: String
+    private val excelDataSource: ExcelDataSource,
+    var stockId: String,
+//    var excelData: List<List<String>>
 ) : RepositoryInterface {
     override suspend fun fetchStockBySeason(onSeason: Boolean): List<StockModel> {
         return service.getStockCollectionByField(
@@ -58,6 +62,10 @@ class StockRepository(
         image = image,
         notDispatched = notDispatched,
     )
+
+    override fun readExcelFile(file: File): List<List<String>> {
+        return excelDataSource.readExcelFile(file)
+    }
 }
 
 
