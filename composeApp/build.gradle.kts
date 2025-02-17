@@ -43,6 +43,7 @@ kotlin {
             implementation(libs.ktor.client.cio)
             implementation(compose.components.uiToolingPreview)
             implementation(libs.apache.poi)
+            implementation(libs.apache.poi.ooxml)
 
         }
     }
