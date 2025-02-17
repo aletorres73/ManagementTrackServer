@@ -5,24 +5,17 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -45,7 +38,6 @@ import com.example.atypicaltracker.ui.screens.stock.SearchbarTopBar
 import com.mtc.domain.entities.MenuOptions
 import com.mtc.ui.common.MainTopAppBar
 import com.mtc.ui.common.Screen
-import com.mtc.ui.screens.stock_detail.StockDetailItem
 import com.mtc.ui.screens.viewmodels.StockViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -188,33 +180,5 @@ fun StockScreen(
                 }
             }
         }
-    }
-}
-
-
-@Composable
-private fun GetStockDetailList(state: StockViewModel.UiState) {
-    val stateList = rememberLazyListState()
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        LazyColumn(
-            state = stateList,
-            modifier = Modifier.fillMaxHeight().padding(horizontal = 18.dp),
-            contentPadding = PaddingValues(4.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            horizontalAlignment = Alignment.Start
-        ) {
-            items(state.sockDetail, key = { it.idStock }) { stockDetail ->
-                Box(
-                    contentAlignment = Alignment.CenterStart
-                ) { StockDetailItem(stockDetail = stockDetail) }
-            }
-        }
-        VerticalScrollbar(
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-            adapter = rememberScrollbarAdapter(stateList)
-        )
     }
 }

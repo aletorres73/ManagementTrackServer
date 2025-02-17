@@ -54,7 +54,7 @@ class StockViewModel(
             // Update state with stock list
             state = state.copy(dataList = stockList, stock = stockList)
             // Fetch stock detail if list is not empty
-            if (stockList.isNotEmpty()) {
+            if (stockList.isNotEmpty() && state.sockDetail.isEmpty()) {
                 state = state.copy(loadingStockDetail = true)
                 // Fetch stock detail in the background
                 val stockDetailDeferred = async(Dispatchers.IO) {
