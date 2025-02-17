@@ -1,6 +1,5 @@
 package com.mtc.ui.screens.stock_detail
 
-import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -11,14 +10,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.mtc.domain.models.StockDetail
 import com.mtc.ui.screens.stock.SetImageStock
 
@@ -28,8 +27,12 @@ fun StockDetailItem(stockDetail: StockDetail) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(Color.LightGray)
-            .padding(6.dp),
+            .background(
+                color = MaterialTheme.colorScheme.surfaceVariant, // Fondo del ítem
+                shape = RoundedCornerShape(8.dp) // Bordes redondeados
+            )
+            .padding(12.dp), // Espaciado interno
+//            .clickable { /* Acción al hacer clic */ },
         horizontalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         SetImageStock(image = stockDetail.image)
@@ -50,7 +53,10 @@ fun SetInfoDetailStock(detail: StockDetail) {
             SetTextInfoDetailStock("ID:", detail.idStock)
             SetTextInfoDetailStock("Color:", detail.color)
         }
-        HorizontalDivider(color = Color.Black, thickness = 1.dp)
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline, // Color del divisor
+            thickness = 1.dp
+        )
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
@@ -60,6 +66,26 @@ fun SetInfoDetailStock(detail: StockDetail) {
         }
         SetTextInfoDetailStock("Estado de Stock")
         SetLightTraffic(detail.stock)
+    }
+}
+
+@Composable
+fun SetTextInfoDetailStock(label: String, value: String = "") {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
+            )
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium.copy(
+                color = MaterialTheme.colorScheme.onSurface // Color del texto
+            )
+        )
     }
 }
 
@@ -108,34 +134,8 @@ fun TrafficLightCircle(color: Color, isOn: Boolean) {
             )
             .border(
                 width = 1.dp,
-                color = Color.Black,
+                color = MaterialTheme.colorScheme.outline, // Color del borde
                 shape = CircleShape
             )
     )
-}
-
-
-@Composable
-fun SetTextInfoDetailStock(key: String, value: String = "") {
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
-    ) {
-        Text(text = key, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        Text(text = value, fontSize = 14.sp)
-    }
-}
-
-@Preview
-@Composable
-fun StockDetailItemPreview() {
-    val stockDetailList = StockDetail(
-        id = "A10",
-        idStock = "S189",
-        color = "rojo",
-        production = 5,
-        stock = 10,
-        notDispatched = 3,
-        image = ""
-    )
-    StockDetailItem(stockDetail = stockDetailList)
 }

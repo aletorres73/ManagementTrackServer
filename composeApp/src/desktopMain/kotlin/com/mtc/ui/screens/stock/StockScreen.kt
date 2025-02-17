@@ -58,11 +58,13 @@ fun StockScreen(
         Scaffold(
             topBar = {
                 Box(
-                    modifier = Modifier.wrapContentWidth(),
+                    modifier = Modifier
+                        .wrapContentWidth()
+                        .background(MaterialTheme.colorScheme.surface), // Fondo del topBar
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     AnimatedVisibility(
-                        visible = isSearchBarVisible /*&& !vm.isQueryEmpty()*/,
+                        visible = isSearchBarVisible,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
@@ -78,14 +80,15 @@ fun StockScreen(
                                 vm.onCleanQuery()
                                 vm.getCompleteList()
                             },
-                            focusRequester = focusRequester
+                            focusRequester = focusRequester,
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface) // Fondo del searchBar
                         )
                         LaunchedEffect(Unit) {
                             focusRequester.requestFocus()
                         }
                     }
                     AnimatedVisibility(
-                        visible = !isSearchBarVisible /*|| vm.isQueryEmpty()*/,
+                        visible = !isSearchBarVisible,
                         enter = slideInHorizontally(initialOffsetX = { -it }) + fadeIn(),
                         exit = slideOutHorizontally(targetOffsetX = { -it }) + fadeOut()
                     ) {
@@ -97,7 +100,8 @@ fun StockScreen(
                                 vm.onSaveSearchBarVisibility(vm.isQueryEmpty())
                             },
                             onSignOutUser = { showDialog = true },
-                            onMenuItemClick = { onMenuItemClick(it) }
+                            onMenuItemClick = { onMenuItemClick(it) },
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface) // Fondo del topBar
                         )
                     }
                 }
@@ -113,10 +117,17 @@ fun StockScreen(
                     vm.init(false)
             }
             Column(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .background(MaterialTheme.colorScheme.background), // Fondo de la pantalla
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                TabRow(selectedTabIndex = state.selectedTabIndex) {
+                TabRow(
+                    selectedTabIndex = state.selectedTabIndex,
+                    containerColor = MaterialTheme.colorScheme.surface, // Fondo del TabRow
+                    contentColor = MaterialTheme.colorScheme.primary // Color del texto seleccionado
+                ) {
                     tabs.forEachIndexed { index, title ->
                         Tab(
                             selected = state.selectedTabIndex == index,
@@ -126,23 +137,39 @@ fun StockScreen(
                                     vm.cleanStockDetailList()
                                 }
                             },
-                            text = { Text(text = title) },
+                            text = {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        color = if (state.selectedTabIndex == index) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        }
+                                    )
+                                )
+                            },
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface) // Fondo de las pestañas
                         )
                     }
                 }
                 Row(
-//                    modifier = Modifier.padding(horizontal = 28.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp), // Espaciado horizontal
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.Top
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "ARTICULOS",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                color = MaterialTheme.colorScheme.onSurface // Color del texto
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.secondaryContainer)
-                                .padding(horizontal = 8.dp)
+                                .background(MaterialTheme.colorScheme.secondaryContainer) // Fondo del título
+                                .padding(horizontal = 16.dp, vertical = 8.dp) // Espaciado interno
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         when (state.selectedTabIndex) {
@@ -166,11 +193,13 @@ fun StockScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             "DETALLE ARTICULOS",
-                            style = MaterialTheme.typography.titleMedium,
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                color = MaterialTheme.colorScheme.onSurface // Color del texto
+                            ),
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .background(MaterialTheme.colorScheme.secondaryContainer)
-                                .padding(horizontal = 8.dp)
+                                .background(MaterialTheme.colorScheme.secondaryContainer) // Fondo del título
+                                .padding(horizontal = 16.dp, vertical = 8.dp) // Espaciado interno
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         AnimatedVisibility(!state.loadingStockDetail) {

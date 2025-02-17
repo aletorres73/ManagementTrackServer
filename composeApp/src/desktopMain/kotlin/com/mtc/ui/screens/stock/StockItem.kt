@@ -1,6 +1,7 @@
 package com.mtc.ui.screens.stock
 
 import androidx.compose.desktop.ui.tooling.preview.Preview
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.sharp.Notifications
 import androidx.compose.material3.HorizontalDivider
@@ -24,38 +26,138 @@ import com.mtc.domain.models.StockModel
 @Composable
 fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
     Column(
-        modifier = Modifier.clickable { onStockClick() },
+        modifier = Modifier
+            .clickable { onStockClick() }
+            .background(
+                MaterialTheme.colorScheme.surfaceVariant,
+                RoundedCornerShape(8.dp)
+            ) // Fondo del ítem
+            .padding(8.dp) // Espaciado interno
+            .fillMaxWidth(),
         horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(1.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = stock.name,
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleMedium.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
+            ),
             maxLines = 1,
-            modifier = Modifier.padding(1.dp),
+            modifier = Modifier.padding(vertical = 4.dp), // Espaciado vertical
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(24.dp),
             verticalAlignment = Alignment.Top
         ) {
             SetImageStock(image = stock.image)
             Column(
                 horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-//                    horizontalArrangement = Arrangement.SpaceAround,
                 ) {
                     Box(modifier = Modifier.weight(1.5f)) { GetStockModule(stock) }
                     Box(modifier = Modifier.weight(1f)) { GetTotalAmount(stock) }
                 }
-                HorizontalDivider()
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outline, // Color del divisor
+                    thickness = 1.dp
+                )
                 GetArticleComments(stock)
             }
         }
-        HorizontalDivider()
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outline, // Color del divisor
+            thickness = 1.dp
+        )
+    }
+}
+
+@Composable
+fun GetArticleComments(stock: StockModel) {
+    Column {
+        Text(
+            text = "Comentarios sobre el artículo",
+            style = MaterialTheme.typography.titleSmall.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
+            )
+        )
+        if (stock.comments.isNotEmpty())
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(vertical = 4.dp) // Espaciado vertical
+            ) {
+                Icon(
+                    imageVector = Icons.Sharp.Notifications,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary, // Color del ícono
+                    modifier = Modifier.size(26.dp).padding(4.dp)
+                )
+                Text(
+                    text = stock.comments,
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface // Color del texto
+                    )
+                )
+            }
+    }
+}
+
+@Composable
+fun GetTotalAmount(stock: StockModel) {
+    Column {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Pares totales:",
+                style = MaterialTheme.typography.titleSmall.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
+                )
+            )
+            Text(
+                text = stock.module.values.sum().toString(),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurface // Color del texto
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun GetStockModule(stock: StockModel) {
+    Column {
+        Text(
+            text = "Disposición de la curva",
+            style = MaterialTheme.typography.titleSmall.copy(
+                color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
+            )
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            stock.module.forEach { (key, value) ->
+                Text(
+                    text = "$key:",
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
+                    )
+                )
+                Text(
+                    text = value.toString(),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        color = MaterialTheme.colorScheme.onSurface // Color del texto
+                    )
+                )
+            }
+        }
     }
 }
 
@@ -76,50 +178,4 @@ fun StockItemPreview() {
         comments = "@comentarios",
     )
     StockItem(stock) {}
-}
-
-@Composable
-fun GetArticleComments(stock: StockModel) {
-    Column {
-        Text(text = "Comentarios sobre el artículo", style = MaterialTheme.typography.titleSmall)
-        if (stock.comments.isNotEmpty())
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    imageVector = Icons.Sharp.Notifications,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(26.dp).padding(4.dp)
-                )
-                Text(text = stock.comments)
-            }
-    }
-}
-
-@Composable
-fun GetTotalAmount(stock: StockModel) {
-    Column {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = "Pares totales:", style = MaterialTheme.typography.titleSmall)
-            Text(text = stock.module.values.sum().toString())
-        }
-    }
-}
-
-@Composable
-fun GetStockModule(stock: StockModel) {
-    Column {
-        Text(text = "Disposición de la curva", style = MaterialTheme.typography.titleSmall)
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            stock.module.forEach { (key, value) ->
-                Text(text = "$key:", style = MaterialTheme.typography.titleSmall)
-                Text(text = value.toString())
-            }
-        }
-    }
 }

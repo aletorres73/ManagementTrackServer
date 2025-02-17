@@ -25,13 +25,14 @@ fun SearchbarTopBar(
     onQueryChange: (TextFieldValue) -> Unit,
     onCleanQuery: () -> Unit,
     onClose: () -> Unit,
-    focusRequester: FocusRequester
+    focusRequester: FocusRequester,
+    modifier: Modifier = Modifier
 ) {
     TextField(
         value = query,
         textStyle = TextStyle(fontSize = 18.sp),
         onValueChange = onQueryChange,
-        modifier = Modifier
+        modifier = modifier
             .wrapContentHeight()
             .fillMaxWidth()
             .focusRequester(focusRequester),

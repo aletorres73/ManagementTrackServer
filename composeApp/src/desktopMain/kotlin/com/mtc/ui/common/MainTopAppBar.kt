@@ -38,9 +38,11 @@ fun MainTopAppBar(
     isDropdownMenuOn: Boolean = false,
     onSearchIconClick: () -> Unit = {},
     onSignOutUser: () -> Unit = {},
-    onMenuItemClick: (MenuOptions) -> Unit = {}
+    onMenuItemClick: (MenuOptions) -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
     TopAppBar(
+        modifier = modifier,
         title = {
             Text(
                 text = title,
