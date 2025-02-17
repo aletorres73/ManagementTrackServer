@@ -11,9 +11,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.mtc.ui.common.LoadingIndicator
 import com.mtc.ui.common.MainTopAppBar
 import com.mtc.ui.common.Screen
 import com.mtc.ui.screens.viewmodels.UpdateStockViewModel
@@ -29,7 +32,7 @@ fun UpdateStockScreen(
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
 
     // Estado para almacenar los datos del Excel
-    val excelData = vm.excelData
+    val state by vm.state.collectAsState()
 //    val excelData = remember { emptyList<List<String>>() }
 
     val dropModifier = Modifier
@@ -53,8 +56,9 @@ fun UpdateStockScreen(
                     .padding(paddingValues),
                 contentAlignment = Alignment.Center
             ) {
-                if (excelData.isNotEmpty()) {
-                    ShowDataTable(excelData)
+                if (state.excelData.isNotEmpty()) {
+                    LoadingIndicator(state.isLoading)
+                    ShowDataTable(state.excelData)
                 } else {
                     ShowAddFile(dropModifier, vm)
                 }

@@ -1,16 +1,27 @@
 package com.mtc.ui.screens.viewmodels
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.mtc.domain.uses_cases.ReadExcelUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 class UpdateStockViewModel(private val readExcelUseCase: ReadExcelUseCase) : ViewModel() {
-    var excelData by mutableStateOf<List<List<String>>>(emptyList())
-        private set
+
+    private val _state = MutableStateFlow(UiState())
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    data class UiState(
+        val excelData: List<List<String>> = emptyList(),
+        val isLoading: Boolean = false
+    )
 
     fun readExcelFile() {
-        excelData = readExcelUseCase()
+        _state.value = _state.value.copy(isLoading = true)
+        val data = readExcelUseCase()
+        if (data.isNotEmpty())
+            _state.value = _state.value.copy(excelData = data, isLoading = false)
+        else
+            _state.value = _state.value.copy(isLoading = false)
     }
 }
