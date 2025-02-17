@@ -70,10 +70,6 @@ fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
                 GetArticleComments(stock)
             }
         }
-        HorizontalDivider(
-            color = MaterialTheme.colorScheme.outline, // Color del divisor
-            thickness = 1.dp
-        )
     }
 }
 
@@ -82,7 +78,7 @@ fun GetArticleComments(stock: StockModel) {
     Column {
         Text(
             text = "Comentarios sobre el artículo",
-            style = MaterialTheme.typography.titleSmall.copy(
+            style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
             )
         )
@@ -109,14 +105,16 @@ fun GetArticleComments(stock: StockModel) {
 
 @Composable
 fun GetTotalAmount(stock: StockModel) {
-    Column {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "Pares totales:",
-                style = MaterialTheme.typography.titleSmall.copy(
+                style = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
                 )
             )
@@ -132,10 +130,12 @@ fun GetTotalAmount(stock: StockModel) {
 
 @Composable
 fun GetStockModule(stock: StockModel) {
-    Column {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         Text(
             text = "Disposición de la curva",
-            style = MaterialTheme.typography.titleSmall.copy(
+            style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
             )
         )
