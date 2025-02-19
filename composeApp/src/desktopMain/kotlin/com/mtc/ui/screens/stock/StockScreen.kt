@@ -36,8 +36,10 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.ui.screens.stock.SearchbarTopBar
 import com.mtc.domain.entities.MenuOptions
-import com.mtc.ui.common.MainTopAppBar
 import com.mtc.ui.common.Screen
+import com.mtc.ui.common.topappbar.MainTopAppBar
+import com.mtc.ui.common.topappbar.MenuOptions
+import com.mtc.ui.common.topappbar.SearchButton
 import com.mtc.ui.screens.viewmodels.StockViewModel
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -95,13 +97,11 @@ fun StockScreen(
                         MainTopAppBar(
                             title = "ATYPICAL: We walk Different",
                             scrollBehavior = scrollBehavior,
-                            isDropdownMenuOn = true,
-                            onSearchIconClick = {
-                                vm.onSaveSearchBarVisibility(vm.isQueryEmpty())
-                            },
-                            onSignOutUser = { showDialog = true },
-                            onMenuItemClick = { onMenuItemClick(it) },
-                            modifier = Modifier.background(MaterialTheme.colorScheme.surface) // Fondo del topBar
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface),
+                            onActions = {
+                                SearchButton(true) { vm.onSaveSearchBarVisibility(vm.isQueryEmpty()) }
+                                MenuOptions(true) { onMenuItemClick(it) }
+                            }
                         )
                     }
                 }
