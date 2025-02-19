@@ -2,6 +2,7 @@ package com.mtc.domain.repositories
 
 import com.mtc.data.models.RemoteResultStock
 import com.mtc.data.models.RemoteResultStockDetail
+import com.mtc.domain.models.ExcelFileModel
 import com.mtc.domain.models.StockDetail
 import com.mtc.domain.models.StockModel
 import java.io.File
@@ -21,6 +22,8 @@ interface RepositoryInterface {
 
     fun RemoteResultStockDetail.toDomain(): StockDetail
 
-    fun readExcelFile(file: File): List<List<String>>
+    fun readExcelFile(file: File): Pair<List<String>, List<List<String>>>
+
+    fun List<String>.toDomain(): ExcelFileModel
 
 }

@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -26,15 +26,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Composable
-fun ShowDataTable(excelData: List<List<String>>) {
-    val header = excelData[0] // Suponiendo que la primera fila es la cabecera
-    val data = excelData.drop(1) // El resto de los datos
+fun ShowDataTable(header: List<String>, data: List<List<String>>) {
+    /*val header = excelData[0] // Suponiendo que la primera fila es la cabecera
+    val data = excelData.drop(1) // El resto de los datos*/
     val horizontalScrollState = rememberScrollState() // Estado de scroll horizontal
     val lazyListState = rememberLazyListState() // Estado de scroll vertical
-    val cellSize = 115.dp // Tamaño fijo de las celdas
+    val cellSize = DpSize(100.dp, 65.dp) // Tamaño fijo de las celdas
 
     Box(
         modifier = Modifier.fillMaxSize()
@@ -54,13 +56,14 @@ fun ShowDataTable(excelData: List<List<String>>) {
                 header.forEach { cell ->
                     Box(
                         modifier = Modifier
-                            .width(cellSize) // Ancho fijo para las celdas del encabezado
+                            .size(cellSize) // Ancho fijo para las celdas del encabezado
                             .padding(8.dp)
                     ) {
                         Text(
                             text = cell,
                             style = MaterialTheme.typography.titleSmall.copy(
-                                color = MaterialTheme.colorScheme.onPrimaryContainer // Color del texto
+                                color = MaterialTheme.colorScheme.onPrimaryContainer, // Color del texto
+                                fontSize = 12.sp
                             ),
                             modifier = Modifier.align(Alignment.CenterStart) // Alineación del texto
                         )
@@ -86,7 +89,7 @@ fun ShowDataTable(excelData: List<List<String>>) {
                         row.forEach { cell ->
                             Box(
                                 modifier = Modifier
-                                    .width(cellSize) // Ancho fijo para las celdas del contenido
+                                    .size(cellSize) // Ancho fijo para las celdas del contenido
                                     .padding(8.dp)
                             ) {
                                 Text(

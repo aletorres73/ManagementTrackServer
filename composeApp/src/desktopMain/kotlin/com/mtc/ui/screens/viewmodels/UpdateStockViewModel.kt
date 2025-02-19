@@ -13,14 +13,22 @@ class UpdateStockViewModel(private val readExcelUseCase: ReadExcelUseCase) : Vie
 
     data class UiState(
         val excelData: List<List<String>> = emptyList(),
+        val excelHeader: List<String> = emptyList(),
         val isLoading: Boolean = false
     )
 
     fun readExcelFile() {
         _state.value = _state.value.copy(isLoading = true)
-        val data = readExcelUseCase()
+        val excelFile = readExcelUseCase()
+        val header = excelFile.first
+        val data = excelFile.second
         if (data.isNotEmpty())
-            _state.value = _state.value.copy(excelData = data, isLoading = false)
+            _state.value =
+                _state.value.copy(
+                    excelData = data,
+                    excelHeader = header,
+                    isLoading = false
+                )
         else
             _state.value = _state.value.copy(isLoading = false)
     }

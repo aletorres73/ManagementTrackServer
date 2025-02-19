@@ -58,7 +58,7 @@ fun UpdateStockScreen(
             ) {
                 if (state.excelData.isNotEmpty()) {
                     LoadingIndicator(state.isLoading)
-                    ShowDataTable(state.excelData)
+                    ShowDataTable(state.excelHeader, state.excelData)
                 } else {
                     ShowAddFile(dropModifier, vm)
                 }

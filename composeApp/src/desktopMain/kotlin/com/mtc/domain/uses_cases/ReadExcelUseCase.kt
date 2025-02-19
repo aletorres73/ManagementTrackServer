@@ -6,7 +6,7 @@ import java.awt.Frame
 import java.io.File
 
 class ReadExcelUseCase(private val stockRepository: StockRepository) {
-    operator fun invoke(): List<List<String>> {
+    operator fun invoke(): Pair<List<String>, List<List<String>>> {
         // Abre la ventana de selección de archivos
         val fileDialog = FileDialog(null as Frame?, "Seleccionar archivo de Excel", FileDialog.LOAD)
         fileDialog.mode = FileDialog.LOAD
@@ -22,10 +22,16 @@ class ReadExcelUseCase(private val stockRepository: StockRepository) {
             if (file.extension in listOf("xls", "xlsx")) {
                 stockRepository.readExcelFile(file)
             } else {
-                emptyList() // Retorna una lista vacía si el archivo no es válido
+                Pair(
+                    emptyList(),
+                    emptyList()
+                ) // Retorna una lista vacía si el archivo no es válido
             }
         } else {
-            emptyList() // Retorna una lista vacía si no se selecciona ningún archivo
+            Pair(
+                emptyList(),
+                emptyList()
+            ) // Retorna una lista vacía si no se selecciona ningún archivo
         }
     }
 }
