@@ -44,7 +44,11 @@ kotlin {
             implementation(compose.components.uiToolingPreview)
             implementation(libs.apache.poi)
             implementation(libs.apache.poi.ooxml)
-
+            implementation(libs.kotlin.test.junit)
+            implementation(libs.kotlin.test)
+            implementation(libs.junit)
+            implementation(libs.mockito)
+            implementation(libs.mockk)
         }
     }
 }

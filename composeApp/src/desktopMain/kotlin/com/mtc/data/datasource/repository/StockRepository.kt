@@ -14,7 +14,6 @@ class StockRepository(
     private val service: StockService,
     private val excelDataSource: ExcelDataSource,
     private var stockId: String,
-//    var excelData: List<List<String>>
 ) : RepositoryInterface {
     override suspend fun fetchStockBySeason(onSeason: Boolean): List<StockModel> {
         return service.getStockCollectionByField(
@@ -66,14 +65,13 @@ class StockRepository(
 
     override fun List<String>.toDomain(): ExcelFileModel {
         val moduleMap = mutableMapOf<String, String>()
+        var pair = 27
         for (i in 8..18) {
-            var pair = 27
             val value = this[i].toInt()
             if (value != 0)
                 moduleMap[pair.toString()] = value.toString()
             pair += 1
         }
-        println("$moduleMap")
         return ExcelFileModel(
             idStock = this[0],
             idArticle = this[1],
@@ -84,9 +82,9 @@ class StockRepository(
             stock = this[6],
             price = this[7],
             moduleMap = moduleMap,
-            imageLink = this[19],
-            onSeason = this[20],
-            isFirstArticle = this[21],
+            imageLink = this[27],
+            onSeason = this[28],
+            isFirstArticle = this[29],
         )
 
     }
