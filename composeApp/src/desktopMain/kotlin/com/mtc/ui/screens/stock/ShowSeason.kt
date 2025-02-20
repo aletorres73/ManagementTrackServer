@@ -15,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.mtc.ui.common.LoadingIndicator
 import com.mtc.ui.screens.viewmodels.StockViewModel
 
 @Composable
@@ -28,7 +27,6 @@ fun ShowSeason(
         modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter
     ) {
-        LoadingIndicator(enabled = state.loading)
         LazyColumn(
             state = stateList,
             modifier = Modifier.padding(horizontal = 18.dp),

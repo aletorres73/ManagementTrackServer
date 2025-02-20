@@ -1,12 +1,19 @@
 package com.mtc.ui.screens.viewmodels
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.mtc.domain.uses_cases.ReadExcelUseCase
+import com.mtc.domain.uses_cases.UpdateStockByExcelFileUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-class UpdateStockViewModel(private val readExcelUseCase: ReadExcelUseCase) : ViewModel() {
+class UpdateStockViewModel(
+    private val readExcelUseCase: ReadExcelUseCase,
+    private val updateStockByExcelFileUseCase: UpdateStockByExcelFileUseCase
+) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
@@ -14,8 +21,17 @@ class UpdateStockViewModel(private val readExcelUseCase: ReadExcelUseCase) : Vie
     data class UiState(
         val excelData: List<List<String>> = emptyList(),
         val excelHeader: List<String> = emptyList(),
-        val isLoading: Boolean = false
+        val isLoading: Boolean = false,
+        val isUpdating: Boolean = false,
+        val isUpdateFinished: Boolean = false,
+        val updatingState: String = "",
+        val currentProgress: Int = 0
     )
+
+
+    init {
+        _state.value = MutableStateFlow(UiState()).value
+    }
 
     fun readExcelFile() {
         _state.value = _state.value.copy(isLoading = true)
@@ -31,5 +47,42 @@ class UpdateStockViewModel(private val readExcelUseCase: ReadExcelUseCase) : Vie
                 )
         else
             _state.value = _state.value.copy(isLoading = false)
+    }
+
+    fun updateStockByExcelFile(): Boolean {
+        _state.value = _state.value.copy(isUpdating = true)
+        var success = false
+        viewModelScope.launch {
+            try {
+                state.value.excelData.forEach { list ->
+                    val isUpdated = updateStockByExcelFileUseCase(list)
+                    if (isUpdated) {
+                        _state.value = _state.value.copy(
+                            currentProgress = _state.value.currentProgress + 1,
+                        )
+                        Log.d("UpdateStock", "Updated:\n$list") // Usa Log en lugar de println
+                    } else {
+                        Log.e("UpdateStock", "Error on $list") // Usa Log en lugar de println
+                    }
+                }
+                success = true
+            } catch (e: Exception) {
+                Log.e("UpdateStock", "Error: $e") // Usa Log en lugar de println
+                _state.value = _state.value.copy(
+                    updatingState = "Error al acutalizar la base de datos",
+                    isUpdateFinished = true,
+                    isUpdating = false
+                )
+                success = false
+            } finally {
+                _state.value =
+                    _state.value.copy(
+                        isUpdating = false,
+                        isUpdateFinished = true,
+                        updatingState = "Actualización de base de datos finalizada"
+                    )
+            }
+        }
+        return success
     }
 }

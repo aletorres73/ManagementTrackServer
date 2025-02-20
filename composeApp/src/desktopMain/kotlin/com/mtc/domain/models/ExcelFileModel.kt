@@ -9,7 +9,7 @@ data class ExcelFileModel(
     val inProcess: String,
     val stock: String,
     val price: String,
-    val moduleMap: Map<String, String>,
+    val moduleMap: Map<String, Int>,
     val imageLink: String,
     val onSeason: String,
     val isFirstArticle: String,

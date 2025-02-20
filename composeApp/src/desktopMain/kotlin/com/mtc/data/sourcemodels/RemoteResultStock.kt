@@ -1,4 +1,4 @@
-package com.mtc.data.models
+package com.mtc.data.sourcemodels
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

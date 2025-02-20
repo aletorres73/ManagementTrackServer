@@ -2,9 +2,8 @@ package com.mtc.data.datasource.repository
 
 import com.mtc.data.datasource.services.ExcelDataSource
 import com.mtc.data.datasource.services.StockService
-import com.mtc.data.models.RemoteResultStock
-import com.mtc.data.models.RemoteResultStockDetail
-import com.mtc.domain.models.ExcelFileModel
+import com.mtc.data.sourcemodels.RemoteResultStock
+import com.mtc.data.sourcemodels.RemoteResultStockDetail
 import com.mtc.domain.models.StockDetail
 import com.mtc.domain.models.StockModel
 import com.mtc.domain.repositories.RepositoryInterface
@@ -63,28 +62,23 @@ class StockRepository(
         notDispatched = notDispatched,
     )
 
-    override fun List<String>.toDomain(): ExcelFileModel {
-        val moduleMap = mutableMapOf<String, String>()
-        var pair = 27
-        for (i in 8..18) {
-            val value = this[i].toInt()
-            if (value != 0)
-                moduleMap[pair.toString()] = value.toString()
-            pair += 1
-        }
-        return ExcelFileModel(
+    override fun List<String>.toDomain(): RemoteResultStockDetail {
+        /*        val moduleMap = mutableMapOf<String, Int>()
+                var pair = 27
+                for (i in 8..18) {
+                    val value = this[i].toInt()
+                    if (value != 0)
+                        moduleMap[pair.toString()] = value
+                    pair += 1
+                }*/
+        return RemoteResultStockDetail(
             idStock = this[0],
-            idArticle = this[1],
-            article = this[2],
+            id = this[1],
             color = this[3],
-            toDispatch = this[4],
-            inProcess = this[5],
-            stock = this[6],
-            price = this[7],
-            moduleMap = moduleMap,
-            imageLink = this[27],
-            onSeason = this[28],
-            isFirstArticle = this[29],
+            notDispatched = this[4].toInt(),
+            production = this[5].toInt(),
+            stock = this[6].toInt(),
+            image = this[27],
         )
 
     }
@@ -94,6 +88,10 @@ class StockRepository(
         val header = excelDataSource[0]
         val data = excelDataSource.drop(1)
         return Pair(header, data)
+    }
+
+    override suspend fun updateStockByExcelModel(excelDataList: List<String>): Boolean {
+        return service.updateStockByExcelModel(excelDataList.toDomain())
     }
 }
 

@@ -25,10 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -36,6 +33,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.example.atypicaltracker.ui.screens.stock.SearchbarTopBar
 import com.mtc.domain.entities.MenuOptions
+import com.mtc.ui.common.LoadingIndicator
 import com.mtc.ui.common.Screen
 import com.mtc.ui.common.topappbar.MainTopAppBar
 import com.mtc.ui.common.topappbar.MenuOptions
@@ -54,7 +52,6 @@ fun StockScreen(
     val isSearchBarVisible = vm.state.isSearchBarVisible
     val focusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
-    var showDialog by remember { mutableStateOf(false) }
 
     Screen {
         Scaffold(
@@ -153,6 +150,12 @@ fun StockScreen(
                         )
                     }
                 }
+                LoadingIndicator(
+                    enabled = state.loading,
+                    text = "Cargando Datos...",
+                    modifier = Modifier.fillMaxSize(),
+                    circularBar = true
+                )
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()

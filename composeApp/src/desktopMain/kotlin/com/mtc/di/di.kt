@@ -8,6 +8,7 @@ import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
 import com.mtc.domain.uses_cases.ReadExcelUseCase
 import com.mtc.domain.uses_cases.SaveStockIdUseCase
+import com.mtc.domain.uses_cases.UpdateStockByExcelFileUseCase
 import com.mtc.ui.screens.viewmodels.StockViewModel
 import com.mtc.ui.screens.viewmodels.UpdateStockViewModel
 import dev.gitlive.firebase.Firebase
@@ -54,6 +55,7 @@ val domainModule = module {
     factory<GetStockDetailUseCase> { GetStockDetailUseCase(get()) }
     factory<CheckStockIdUseCase> { CheckStockIdUseCase(get()) }
     factory<ReadExcelUseCase> { ReadExcelUseCase(get()) }
+    factory<UpdateStockByExcelFileUseCase> { UpdateStockByExcelFileUseCase(get()) }
 }
 
 // Módulo para la capa de UI (ui)

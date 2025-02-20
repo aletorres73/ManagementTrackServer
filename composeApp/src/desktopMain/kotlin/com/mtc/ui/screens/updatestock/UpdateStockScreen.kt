@@ -13,6 +13,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +46,17 @@ fun UpdateStockScreen(
     val dropModifier = Modifier
         .size(width = 450.dp, height = 450.dp)
 
+    LaunchedEffect(state.isUpdateFinished) {
+        if (state.isUpdateFinished) {
+            scope.launch {
+                snackBarHostState.showSnackbar(
+                    message = state.updatingState,
+                    duration = SnackbarDuration.Short
+                )
+            }
+        }
+    }
+
     Screen {
         Scaffold(
             snackbarHost = { SnackbarHost(snackBarHostState) },
@@ -71,6 +83,15 @@ fun UpdateStockScreen(
                 )
             },
         ) { paddingValues ->
+            LoadingIndicator(
+                text = if (state.isUpdating) "Actualizando Stock en la nube ..." else "Cargando Archivo Excel...",
+                modifier = Modifier.fillMaxSize().padding(paddingValues),
+                enabled = state.isLoading || state.isUpdating,
+                progressBar = state.isUpdating,
+                circularBar = state.isLoading,
+                totalItems = state.excelData.size,
+                currentProgress = state.currentProgress
+            )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -78,16 +99,18 @@ fun UpdateStockScreen(
                 contentAlignment = Alignment.Center
             ) {
                 if (state.excelData.isNotEmpty()) {
-                    LoadingIndicator(state.isLoading)
-                    ShowDataTable(state.excelHeader, state.excelData)
+                    if (!state.isLoading && !state.isUpdating) {
+                        ShowDataTable(state.excelHeader, state.excelData)
+                    }
                 } else {
-                    ShowAddFile(dropModifier, vm)
+                    if (!state.isLoading)
+                        ShowAddFile(dropModifier, vm)
                 }
                 UpdateDataDialog(
                     enable = isUpdatePressed,
                     onConfirm = {
                         isUpdatePressed = false
-//                    vm.updateStock()
+                        vm.updateStockByExcelFile()
                     },
                     onDismissRequest = { isUpdatePressed = false }
                 )

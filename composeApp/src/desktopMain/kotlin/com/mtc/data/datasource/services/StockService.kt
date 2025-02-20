@@ -1,8 +1,8 @@
 package com.mtc.data.datasource.services
 
 import android.util.Log
-import com.mtc.data.models.RemoteResultStock
-import com.mtc.data.models.RemoteResultStockDetail
+import com.mtc.data.sourcemodels.RemoteResultStock
+import com.mtc.data.sourcemodels.RemoteResultStockDetail
 import dev.gitlive.firebase.firestore.FieldPath
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 
@@ -65,5 +65,19 @@ class StockService(private val db: FirebaseFirestore) {
             Log.e("firestore", "getStockCollectionByField: ", e)
             emptyList()
         }
+    }
+
+    suspend fun updateStockByExcelModel(data: RemoteResultStockDetail): Boolean {
+//        val excelStock = excelModel.filter { it.isFirstArticle == "false" }
+        return try {
+            db.collection("test-excel-collection-stock")
+                .document(data.idStock)
+                .set(data = data, merge = true)
+            true
+        } catch (e: Exception) {
+            Log.e("firestore", "updateStockByExcelModel: ", e)
+            false
+        }
+
     }
 }
