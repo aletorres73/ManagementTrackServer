@@ -13,21 +13,6 @@ class StockService(private val db: FirebaseFirestore) {
         const val FIELD_STOCK_NAME = "ID"
     }
 
-    suspend fun getStockCollection(): List<RemoteResultStock> {
-        return try {
-            val data = db
-                .collection(COLLECTION_STOCK)
-                .get()
-                .documents
-                .map { it.data<RemoteResultStock>() }
-            Log.i("Firestore", "Data from getStockCollection: $data")
-            data
-        } catch (e: Exception) {
-            Log.e("Firestore", "firestore getCollections: ", e)
-            emptyList()
-        }
-    }
-
     suspend fun getStockDetailCollection(id: String): List<RemoteResultStockDetail> {
         return try {
             Log.i("getStockDetailCollection", "Id article: $id")

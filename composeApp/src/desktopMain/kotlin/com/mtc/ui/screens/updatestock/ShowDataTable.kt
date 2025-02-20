@@ -32,8 +32,7 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun ShowDataTable(header: List<String>, data: List<List<String>>) {
-    /*val header = excelData[0] // Suponiendo que la primera fila es la cabecera
-    val data = excelData.drop(1) // El resto de los datos*/
+
     val horizontalScrollState = rememberScrollState() // Estado de scroll horizontal
     val lazyListState = rememberLazyListState() // Estado de scroll vertical
     val cellSize = DpSize(100.dp, 65.dp) // Tamaño fijo de las celdas
