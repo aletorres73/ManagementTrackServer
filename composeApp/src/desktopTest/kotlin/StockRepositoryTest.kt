@@ -17,25 +17,62 @@ class StockRepositoryTest {
     private lateinit var excelDataSource: ExcelDataSource
 
     private lateinit var repository: StockRepository
+    private lateinit var inputList: List<List<String>>
+    private var isFirstArticle = false
 
     @Before
     fun setUp() {
         MockKAnnotations.init(this)
         repository = StockRepository(stockService, excelDataSource, "defaultStockId")
+        inputList = (1..10).map {
+            isFirstArticle = !isFirstArticle
+            listOf(
+                "idStock$it",
+                "idArticle$it",
+                "article$it",
+                "color$it",
+                "$it",
+                "$it",
+                "$it",
+                "${it * 10}",
+                "1",
+                "1",
+                "1",
+                "1",
+                "1",
+                "1",
+                "1",
+                "1",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0",
+                "0", // Valores para moduleMap
+                "imageLink$it",
+                "onSeason$it",
+                "$isFirstArticle"
+            )
+        }
     }
 
     @Test
     fun testToListStringToDomain() {
         // Datos de prueba
-        val inputList = listOf(
+        val input = listOf(
             "idStock1",
             "idArticle1",
             "article1",
             "color1",
-            "toDispatch1",
-            "inProcess1",
-            "stock1",
-            "price1",
+            "1",
+            "2",
+            "3",
+            "100",
             "1",
             "1",
             "1",
@@ -63,25 +100,15 @@ class StockRepositoryTest {
             idStock = "idStock1",
             id = "idArticle1",
             color = "color1",
-            notDispatched = "toDispatch1",
-            production = "inProcess1",
-            stock = "stock1",
-            moduleMap = mutableMapOf(
-                "27" to 1,
-                "28" to 1,
-                "29" to 1,
-                "30" to 1,
-                "31" to 1,
-                "32" to 1,
-                "33" to 1,
-                "34" to 1
-            ),
+            notDispatched = 1,
+            production = 2,
+            stock = 3,
             image = "imageLink1",
         )
 
         // Llamar a la función toDomain
         val result = repository.run {
-            inputList.toDomain()
+            input.toDomainStockDetail()
         }
 
         // Verificar moduleMap
@@ -91,44 +118,17 @@ class StockRepositoryTest {
     }
 
     @Test
-    fun testListToListString() {
-        val inputList = (1..4).map {
-            listOf(
-                "idStock$it",
-                "idArticle$it",
-                "article$it",
-                "color$it",
-                "toDispatch$it",
-                "inProcess$it",
-                "stock$it",
-                "price$it",
-                "1",
-                "1",
-                "1",
-                "1",
-                "1",
-                "1",
-                "1",
-                "1",
-                "0",
-                "0",
-                "0",
-                "0",
-                "0",
-                "0",
-                "0",
-                "0",
-                "0",
-                "0",
-                "0", // Valores para moduleMap
-                "imageLink$it",
-                "onSeason$it",
-                "isFirstArticle$it"
-            )
-        }
-
+    fun testListToListStringStock() {
         val result = repository.run {
-            inputList.map { it.toDomain() }
+            inputList.map { it.toDomainStockDetail() }
+        }
+        result.forEach { println(it) }
+    }
+
+    @Test
+    fun testListToListStringArticles() {
+        val result = repository.run {
+            inputList.map { it.toDomainArticles() }
         }
         result.forEach { println(it) }
     }

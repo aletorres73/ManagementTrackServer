@@ -23,7 +23,11 @@ interface RepositoryInterface {
 
     fun readExcelFile(file: File): Pair<List<String>, List<List<String>>>
 
-    fun List<String>.toDomain(): RemoteResultStockDetail
+    fun List<String>.toDomainArticles(): RemoteResultStock
 
-    suspend fun updateStockByExcelModel(excelDataList: List<String>): Boolean
+    fun List<String>.toDomainStockDetail(): RemoteResultStockDetail
+
+    suspend fun updateStockDetailByExcelModel(excelDataList: List<String>): Boolean
+
+    suspend fun updateArticlesByExcelModel(excelDataList: List<String>): Boolean
 }

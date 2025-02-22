@@ -62,26 +62,34 @@ class StockRepository(
         notDispatched = notDispatched,
     )
 
-    override fun List<String>.toDomain(): RemoteResultStockDetail {
-        /*        val moduleMap = mutableMapOf<String, Int>()
-                var pair = 27
-                for (i in 8..18) {
-                    val value = this[i].toInt()
-                    if (value != 0)
-                        moduleMap[pair.toString()] = value
-                    pair += 1
-                }*/
-        return RemoteResultStockDetail(
-            idStock = this[0],
+    override fun List<String>.toDomainArticles(): RemoteResultStock {
+        val moduleMap = mutableMapOf<String, Int>()
+        var pair = 27
+        for (i in 8..26) {
+            val value = this[i].toInt()
+            if (value != 0)
+                moduleMap[pair.toString()] = value
+            pair += 1
+        }
+        return RemoteResultStock(
+            stockId = this[0],
             id = this[1],
-            color = this[3],
-            notDispatched = this[4].toInt(),
-            production = this[5].toInt(),
-            stock = this[6].toInt(),
+            name = this[2],
+            module = moduleMap,
+            price = this[7].toInt(),
             image = this[27],
         )
-
     }
+
+    override fun List<String>.toDomainStockDetail() = RemoteResultStockDetail(
+        idStock = this[0],
+        id = this[1],
+        color = this[3],
+        notDispatched = this[4].toInt(),
+        production = this[5].toInt(),
+        stock = this[6].toInt(),
+        image = this[27],
+    )
 
     override fun readExcelFile(file: File): Pair<List<String>, List<List<String>>> {
         val excelDataSource = excelDataSource.readExcelFile(file)
@@ -90,8 +98,16 @@ class StockRepository(
         return Pair(header, data)
     }
 
-    override suspend fun updateStockByExcelModel(excelDataList: List<String>): Boolean {
-        return service.updateStockByExcelModel(excelDataList.toDomain())
+    override suspend fun updateStockDetailByExcelModel(excelDataList: List<String>): Boolean {
+        val data = excelDataList.toDomainStockDetail()
+        println(data)
+        return service.updateStockByExcelModel(data)
+    }
+
+    override suspend fun updateArticlesByExcelModel(excelDataList: List<String>): Boolean {
+        val data = excelDataList.toDomainArticles()
+        println(data)
+        return service.updateStockByExcelModel(data)
     }
 }
 
