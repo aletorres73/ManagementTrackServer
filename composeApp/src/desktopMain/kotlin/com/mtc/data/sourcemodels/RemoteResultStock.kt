@@ -18,5 +18,7 @@ data class RemoteResultStock(
     @SerialName("PRECIO")
     var price: Int = 0,
     @SerialName("TEMPORADA ACTUAL")
-    var onSeason: Boolean = false
+    var onSeason: Boolean = false,
+    @SerialName("COMENTARIOS")
+    var comments: String = "",
 )

@@ -19,6 +19,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -26,6 +29,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -39,6 +43,7 @@ import com.mtc.ui.common.topappbar.MainTopAppBar
 import com.mtc.ui.common.topappbar.MenuOptions
 import com.mtc.ui.common.topappbar.SearchButton
 import com.mtc.ui.screens.viewmodels.StockViewModel
+import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 
@@ -48,13 +53,28 @@ fun StockScreen(
     vm: StockViewModel = koinViewModel(),
     onMenuItemClick: (MenuOptions) -> Unit
 ) {
+    val scope = rememberCoroutineScope()
+    val snackBarHostState = remember { SnackbarHostState() }
     val query = vm.state.query
     val isSearchBarVisible = vm.state.isSearchBarVisible
     val focusRequester = remember { FocusRequester() }
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+    val state = vm.state
+
+    LaunchedEffect(state.updatingStockModel) {
+        if (!state.updatingStockModel && state.resultState.isNotEmpty())
+            scope.launch {
+                snackBarHostState.showSnackbar(
+                    message = state.resultState,
+                    duration = SnackbarDuration.Short
+                )
+                vm.onCleanResult()
+            }
+    }
 
     Screen {
         Scaffold(
+            snackbarHost = { SnackbarHost(snackBarHostState) },
             topBar = {
                 Box(
                     modifier = Modifier
@@ -105,7 +125,6 @@ fun StockScreen(
             },
             modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { padding ->
-            val state = vm.state
             val tabs = listOf("New Season", "Preview Season")
             LaunchedEffect(state.selectedTabIndex) {
                 if (state.selectedTabIndex == 0)
@@ -180,19 +199,26 @@ fun StockScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         when (state.selectedTabIndex) {
                             0 -> {
-                                ShowSeason(state) { id ->
-                                    vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                                    vm.getStockDetail(id)
-                                    vm.saveStockId(id)
-                                }
+                                ShowSeason(
+                                    state,
+                                    callback = { id ->
+                                        vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                                        if (vm.saveStockId(id))
+                                            vm.getStockDetail(id)
+                                    },
+                                    onSaveInput = { vm.onSaveInput(it) }
+                                )
                             }
 
                             1 -> {
-                                ShowSeason(state) { id ->
-                                    vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
-                                    vm.getStockDetail(id)
-                                    vm.saveStockId(id)
-                                }
+                                ShowSeason(state,
+                                    callback = { id ->
+                                        vm.onSaveSearchBarVisibility(!vm.isQueryEmpty())
+                                        if (vm.saveStockId(id))
+                                            vm.getStockDetail(id)
+                                    },
+                                    onSaveInput = { vm.onSaveInput(it) }
+                                )
                             }
                         }
                     }
@@ -212,6 +238,8 @@ fun StockScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         AnimatedVisibility(!state.loadingStockDetail) {
+                            if (state.stock.isNotEmpty())
+                                vm.saveStockId(state.stock.first().id)
                             GetStockDetailList(state)
                         }
                     }

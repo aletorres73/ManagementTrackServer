@@ -2,7 +2,6 @@ package com.mtc.ui.screens.stock
 
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,7 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.IconButton
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.sharp.Check
 import androidx.compose.material.icons.sharp.Notifications
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -30,10 +33,14 @@ import androidx.compose.ui.unit.dp
 import com.mtc.domain.models.StockModel
 
 @Composable
-fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
+fun StockItem(
+    stock: StockModel,
+    onStockClick: () -> Unit,
+    onSaveInput: (stock: StockModel) -> Unit
+) {
     Column(
         modifier = Modifier
-            .clickable { onStockClick() }
+//            .clickable { /*onStockClick()*/ }
             .background(
                 MaterialTheme.colorScheme.surfaceVariant,
                 RoundedCornerShape(8.dp)
@@ -68,20 +75,35 @@ fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
                 ) {
                     Box(modifier = Modifier.weight(1.5f)) { GetStockModule(stock) }
                     Box(modifier = Modifier.weight(1f)) { GetTotalAmount(stock) }
+                    Box(
+                        modifier = Modifier.weight(0.3f),
+                        contentAlignment = Alignment.TopCenter
+                    ) {
+                        IconButton(onClick = { onStockClick() }) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowForward,
+                                contentDescription = null,
+                            )
+                        }
+                    }
                 }
                 HorizontalDivider(
                     color = MaterialTheme.colorScheme.outline, // Color del divisor
                     thickness = 1.dp
                 )
-                GetArticleComments(stock.comments)
+                GetArticleComments(stock.comments) {
+                    stock.comments = it
+                    onSaveInput(stock)
+                }
             }
         }
     }
 }
 
 @Composable
-fun GetArticleComments(comments: String) {
+fun GetArticleComments(comments: String, onSaveInput: (String) -> Unit) {
     var inputComment by remember { mutableStateOf(comments) }
+    var checkInput by remember { mutableStateOf(false) }
     Column {
         Text(
             text = "Comentarios sobre el artículo",
@@ -111,7 +133,28 @@ fun GetArticleComments(comments: String) {
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = MaterialTheme.colorScheme.onSurface,
                     disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                ),
+                trailingIcon = {
+                    checkInput = inputComment != comments
+                    if (checkInput) {
+                        IconButton(onClick = {
+                            checkInput = false
+                            onSaveInput(inputComment)
+                        })
+                        {
+                            Icon(
+                                imageVector = Icons.Sharp.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary, // Color del ícono
+                                modifier = Modifier.size(26.dp).padding(4.dp)
+                            )
+                        }
+                    }
+                },
+                keyboardActions = KeyboardActions(
+                    onDone = { onSaveInput(inputComment) }
                 )
+
             )
         }
     }
@@ -191,5 +234,8 @@ fun StockItemPreview() {
         ),
         comments = "@comentarios",
     )
-    StockItem(stock) {}
+    StockItem(
+        stock,
+        onStockClick = { }
+    ) {}
 }

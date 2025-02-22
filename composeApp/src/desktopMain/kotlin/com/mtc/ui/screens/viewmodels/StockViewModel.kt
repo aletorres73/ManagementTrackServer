@@ -12,6 +12,7 @@ import com.mtc.domain.uses_cases.CheckStockIdUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
 import com.mtc.domain.uses_cases.SaveStockIdUseCase
+import com.mtc.domain.uses_cases.UpdateStockModelUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
@@ -20,7 +21,8 @@ class StockViewModel(
     private val getStockUseCase: GetStockUseCase,
     private val saveStockIdUseCase: SaveStockIdUseCase,
     private val getStockDetailUseCase: GetStockDetailUseCase,
-    private val checkStockIdUseCase: CheckStockIdUseCase
+    private val checkStockIdUseCase: CheckStockIdUseCase,
+    private val updateStockModelUseCase: UpdateStockModelUseCase
 ) : ViewModel() {
 
     var state by mutableStateOf(UiState())
@@ -29,13 +31,14 @@ class StockViewModel(
     data class UiState(
         val loading: Boolean = false,
         val loadingStockDetail: Boolean = false,
+        val updatingStockModel: Boolean = false,
         val stock: List<StockModel> = emptyList(),
         val sockDetail: List<StockDetail> = emptyList(),
         val dataList: List<StockModel> = emptyList(),
         val isSearchBarVisible: Boolean = false,
         val query: TextFieldValue = TextFieldValue(),
-        val selectedTabIndex: Int = 0
-
+        val selectedTabIndex: Int = 0,
+        val resultState: String = ""
     )
 
     fun setSelectedTabIndex(index: Int) {
@@ -112,9 +115,9 @@ class StockViewModel(
         state = state.copy(isSearchBarVisible = value)
     }
 
-    fun saveStockId(key: String) {
-        saveStockIdUseCase(key)
+    fun saveStockId(key: String): Boolean {
         println(key)
+        return saveStockIdUseCase(key)
 
     }
 
@@ -149,6 +152,23 @@ class StockViewModel(
 
     fun cleanStockDetailList() {
         state = state.copy(sockDetail = emptyList())
+    }
+
+    fun onSaveInput(input: StockModel) {
+        println(input)
+        viewModelScope.launch {
+            state = state.copy(updatingStockModel = true)
+            val result = updateStockModelUseCase(input)
+            state = if (result)
+                state.copy(resultState = "Actualizado")
+            else
+                state.copy(resultState = "Error al actualizar datos")
+            state = state.copy(updatingStockModel = false)
+        }
+    }
+
+    fun onCleanResult() {
+        state = state.copy(resultState = "")
     }
 }
 

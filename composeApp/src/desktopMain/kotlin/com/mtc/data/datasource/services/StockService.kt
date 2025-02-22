@@ -69,7 +69,7 @@ class StockService(private val db: FirebaseFirestore) {
 
     suspend fun updateStockByExcelModel(data: RemoteResultStockDetail): Boolean {
         return try {
-            db.collection("test-excel-collection-stock")
+            db.collection(COLLECTION_STOCK_DETAIL)
                 .document(data.idStock)
                 .set(data = data, merge = true)
             true
@@ -81,12 +81,25 @@ class StockService(private val db: FirebaseFirestore) {
 
     suspend fun updateStockByExcelModel(data: RemoteResultStock): Boolean {
         return try {
-            db.collection("test-excel-collection-articles")
+            db.collection(COLLECTION_STOCK)
                 .document(data.id)
                 .set(data = data, merge = true)
             true
         } catch (e: Exception) {
             Log.e("firestore", "updateStockByExcelModel: ", e)
+            false
+        }
+    }
+
+    suspend fun updateStockModel(data: RemoteResultStock): Boolean {
+        return try {
+            db.collection(COLLECTION_STOCK)
+                .document(data.id)
+                .set(data = data, merge = true)
+            Log.e("firestore", "updateStockModel: Successes")
+            true
+        } catch (e: Exception) {
+            Log.e("firestore", "updateStockModel: ", e)
             false
         }
     }

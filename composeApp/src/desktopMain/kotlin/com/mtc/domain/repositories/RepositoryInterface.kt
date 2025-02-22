@@ -13,7 +13,7 @@ interface RepositoryInterface {
 
     suspend fun fetchArticleInfo(key: String): StockModel
 
-    fun saveStockId(key: String)
+    fun saveStockId(key: String): Boolean
 
     fun checkStockId(key: String): Boolean
 
@@ -30,4 +30,6 @@ interface RepositoryInterface {
     suspend fun updateStockDetailByExcelModel(excelDataList: List<String>): Boolean
 
     suspend fun updateArticlesByExcelModel(excelDataList: List<String>): Boolean
+
+    suspend fun updateStockModel(data: StockModel): Boolean
 }

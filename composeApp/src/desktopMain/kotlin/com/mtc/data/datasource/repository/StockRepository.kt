@@ -6,6 +6,7 @@ import com.mtc.data.sourcemodels.RemoteResultStock
 import com.mtc.data.sourcemodels.RemoteResultStockDetail
 import com.mtc.domain.models.StockDetail
 import com.mtc.domain.models.StockModel
+import com.mtc.domain.models.toRemoteDomain
 import com.mtc.domain.repositories.RepositoryInterface
 import java.io.File
 
@@ -30,11 +31,14 @@ class StockRepository(
         return service.getStockArticleInfo(key).toDomain()
     }
 
-    override fun saveStockId(key: String) {
-        if (key == stockId)
+    override fun saveStockId(key: String): Boolean {
+        return if (key == stockId) {
             println("ya se guardo")
-        else
+            false
+        } else {
             stockId = key
+            true
+        }
     }
 
     override fun checkStockId(key: String): Boolean {
@@ -48,7 +52,8 @@ class StockRepository(
         image = image,
         module = module,
         price = price,
-        onSeason = onSeason
+        onSeason = onSeason,
+        comments = comments
 
     )
 
@@ -108,6 +113,10 @@ class StockRepository(
         val data = excelDataList.toDomainArticles()
         println(data)
         return service.updateStockByExcelModel(data)
+    }
+
+    override suspend fun updateStockModel(data: StockModel): Boolean {
+        return service.updateStockModel(data.toRemoteDomain())
     }
 }
 

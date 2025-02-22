@@ -15,12 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.mtc.domain.models.StockModel
 import com.mtc.ui.screens.viewmodels.StockViewModel
 
 @Composable
 fun ShowSeason(
     state: StockViewModel.UiState,
-    callback: (id: String) -> Unit
+    callback: (id: String) -> Unit,
+    onSaveInput: (StockModel) -> Unit
 ) {
     val stateList = rememberLazyListState()
     Box(
@@ -40,7 +42,8 @@ fun ShowSeason(
                 ) {
                     StockItem(
                         stock = it,
-                        onStockClick = { callback(it.id) }
+                        onStockClick = { callback(it.id) },
+                        onSaveInput = { onSaveInput(it) }
                     )
                 }
             }

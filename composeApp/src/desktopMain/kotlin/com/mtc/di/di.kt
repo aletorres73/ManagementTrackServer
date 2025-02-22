@@ -9,12 +9,12 @@ import com.mtc.domain.uses_cases.GetStockUseCase
 import com.mtc.domain.uses_cases.ReadExcelUseCase
 import com.mtc.domain.uses_cases.SaveStockIdUseCase
 import com.mtc.domain.uses_cases.UpdateStockByExcelFileUseCase
+import com.mtc.domain.uses_cases.UpdateStockModelUseCase
 import com.mtc.ui.screens.viewmodels.StockViewModel
 import com.mtc.ui.screens.viewmodels.UpdateStockViewModel
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 import dev.gitlive.firebase.firestore.firestore
-import org.koin.compose.viewmodel.dsl.viewModel
 import org.koin.compose.viewmodel.dsl.viewModelOf
 import org.koin.core.context.startKoin
 import org.koin.dsl.KoinAppDeclaration
@@ -56,19 +56,21 @@ val domainModule = module {
     factory<CheckStockIdUseCase> { CheckStockIdUseCase(get()) }
     factory<ReadExcelUseCase> { ReadExcelUseCase(get()) }
     factory<UpdateStockByExcelFileUseCase> { UpdateStockByExcelFileUseCase(get()) }
+    factory<UpdateStockModelUseCase> { UpdateStockModelUseCase(get()) }
 }
 
 // Módulo para la capa de UI (ui)
 val uiModule = module {
     // ViewModels
-    viewModel<StockViewModel> {
+    /*viewModel<StockViewModel> {
         StockViewModel(
             getStockUseCase = get(), // Inyecta GetStockUseCase
             getStockDetailUseCase = get(), // Inyecta GetStockDetailUseCase
             saveStockIdUseCase = get(), // Inyecta SaveStockIdUseCase
             checkStockIdUseCase = get() // Inyecta CheckStockIdUseCase
         )
-    }
+    }*/
+    viewModelOf(::StockViewModel)
     viewModelOf(::UpdateStockViewModel)
 }
 
