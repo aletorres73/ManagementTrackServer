@@ -16,8 +16,14 @@ import androidx.compose.material.icons.sharp.Notifications
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -67,14 +73,15 @@ fun StockItem(stock: StockModel, onStockClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.outline, // Color del divisor
                     thickness = 1.dp
                 )
-                GetArticleComments(stock)
+                GetArticleComments(stock.comments)
             }
         }
     }
 }
 
 @Composable
-fun GetArticleComments(stock: StockModel) {
+fun GetArticleComments(comments: String) {
+    var inputComment by remember { mutableStateOf(comments) }
     Column {
         Text(
             text = "Comentarios sobre el artículo",
@@ -82,24 +89,31 @@ fun GetArticleComments(stock: StockModel) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant // Color del texto
             )
         )
-        if (stock.comments.isNotEmpty())
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = 4.dp) // Espaciado vertical
-            ) {
-                Icon(
-                    imageVector = Icons.Sharp.Notifications,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary, // Color del ícono
-                    modifier = Modifier.size(26.dp).padding(4.dp)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(vertical = 4.dp) // Espaciado vertical
+        ) {
+            Icon(
+                imageVector = Icons.Sharp.Notifications,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary, // Color del ícono
+                modifier = Modifier.size(26.dp).padding(4.dp)
+            )
+            OutlinedTextField(
+                value = inputComment,
+                onValueChange = { inputComment = it },
+                textStyle = MaterialTheme.typography.bodyMedium.copy(
+                    color = MaterialTheme.colorScheme.onSurface // Color del texto
+                ),
+                singleLine = true,
+                label = { Text("Ingresar comentario") },
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
                 )
-                Text(
-                    text = stock.comments,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface // Color del texto
-                    )
-                )
-            }
+            )
+        }
     }
 }
 
