@@ -7,8 +7,8 @@ import androidx.compose.material.icons.outlined.Done
 import androidx.compose.runtime.Composable
 
 @Composable
-fun UpdateDataButton(onSave: () -> Unit) {
-    IconButton(onClick = { onSave() }) {
+fun UpdateDataButton(enabled: Boolean, onSave: () -> Unit) {
+    IconButton(onClick = { onSave() }, enabled = enabled) {
         Icon(
             imageVector = Icons.Outlined.Done,
             contentDescription = null,

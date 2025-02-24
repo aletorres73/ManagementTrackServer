@@ -64,11 +64,23 @@ fun UpdateStockScreen(
                 MainTopAppBar(
                     title = "Actualizar Stock",
                     scrollBehavior = scrollBehavior,
-                    onBack = onBack,
+                    onBack = {
+                        if (state.isUpdating) {
+                            scope.launch {
+                                snackBarHostState.showSnackbar(
+                                    message = "Espere a que termine el proceso de actualización...",
+                                    duration = SnackbarDuration.Short
+                                )
+                            }
+                        } else
+                            onBack()
+                    },
                     isNavigationOn = true,
                     modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                     onActions = {
-                        UpdateDataButton {
+                        UpdateDataButton(
+                            enabled = !state.isUpdating
+                        ) {
                             if (state.excelData.isEmpty())
                                 scope.launch {
                                     snackBarHostState.showSnackbar(
