@@ -7,10 +7,11 @@ class UpdateStockByExcelFileUseCase(private val stockRepository: StockRepository
         excelFile: List<String>,
     ): Boolean {
         println(excelFile)
-        return if (excelFile.isArticle())
+        return stockRepository.updateStockDetailByExcelModel(excelFile)
+        /*return if (excelFile.isArticle())
             stockRepository.updateArticlesByExcelModel(excelFile)
         else
-            stockRepository.updateStockDetailByExcelModel(excelFile)
+            stockRepository.updateStockDetailByExcelModel(excelFile)*/
     }
 
     fun List<String>.isArticle(): Boolean {

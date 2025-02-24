@@ -83,6 +83,7 @@ class StockRepository(
             module = moduleMap,
             price = this[7].toInt(),
             image = this[27],
+            onSeason = this[28].toBoolean(),
         )
     }
 
