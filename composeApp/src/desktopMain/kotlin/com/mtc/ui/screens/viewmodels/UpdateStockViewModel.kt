@@ -3,16 +3,20 @@ package com.mtc.ui.screens.viewmodels
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mtc.domain.uses_cases.LastUpdateDateUseCase
 import com.mtc.domain.uses_cases.ReadExcelUseCase
 import com.mtc.domain.uses_cases.UpdateStockByExcelFileUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 class UpdateStockViewModel(
     private val readExcelUseCase: ReadExcelUseCase,
-    private val updateStockByExcelFileUseCase: UpdateStockByExcelFileUseCase
+    private val updateStockByExcelFileUseCase: UpdateStockByExcelFileUseCase,
+    private val setLastUpdateDateUseCase: LastUpdateDateUseCase.SetLastUpdateDateUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(UiState())
@@ -32,6 +36,20 @@ class UpdateStockViewModel(
     init {
         _state.value = MutableStateFlow(UiState()).value
     }
+
+    private suspend fun setLastUpdateDate() {
+        val date = getToday()
+        if (date.isNotEmpty()) {
+            setLastUpdateDateUseCase(date)
+        }
+    }
+
+    private fun getToday(): String {
+        val actualDate = LocalDate.now()
+        val format = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        return actualDate.format(format)
+    }
+
 
     fun readExcelFile() {
         _state.value = _state.value.copy(isLoading = true)
@@ -65,6 +83,7 @@ class UpdateStockViewModel(
                         Log.e("UpdateStock", "Error on $list") // Usa Log en lugar de println
                     }
                 }
+                setLastUpdateDate()
                 success = true
             } catch (e: Exception) {
                 Log.e("UpdateStock", "Error: $e") // Usa Log en lugar de println

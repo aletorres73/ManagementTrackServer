@@ -116,8 +116,10 @@ fun StockScreen(
                             scrollBehavior = scrollBehavior,
                             modifier = Modifier.background(MaterialTheme.colorScheme.surface),
                             onActions = {
-                                SearchButton(true) { vm.onSaveSearchBarVisibility(vm.isQueryEmpty()) }
+                                LastUpdate(true, state.lastUpdateDate)
+                                SearchButton(false) { vm.onSaveSearchBarVisibility(vm.isQueryEmpty()) }
                                 MenuOptions(true) { onMenuItemClick(it) }
+
                             }
                         )
                     }
@@ -246,5 +248,15 @@ fun StockScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun LastUpdate(enable: Boolean, lastUpdateDate: String) {
+    if (enable) {
+        Text(
+            "Ultima actualización de stock: $lastUpdateDate",
+            style = MaterialTheme.typography.titleSmall
+        )
     }
 }

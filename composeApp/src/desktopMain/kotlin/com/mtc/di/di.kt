@@ -6,6 +6,7 @@ import com.mtc.data.datasource.services.StockService
 import com.mtc.domain.uses_cases.CheckStockIdUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
+import com.mtc.domain.uses_cases.LastUpdateDateUseCase
 import com.mtc.domain.uses_cases.ReadExcelUseCase
 import com.mtc.domain.uses_cases.SaveStockIdUseCase
 import com.mtc.domain.uses_cases.UpdateStockByExcelFileUseCase
@@ -17,6 +18,7 @@ import dev.gitlive.firebase.firestore.FirebaseFirestore
 import dev.gitlive.firebase.firestore.firestore
 import org.koin.compose.viewmodel.dsl.viewModelOf
 import org.koin.core.context.startKoin
+import org.koin.core.module.dsl.factoryOf
 import org.koin.dsl.KoinAppDeclaration
 import org.koin.dsl.module
 
@@ -28,6 +30,7 @@ val dataModule = module {
     // Servicios
     factory { StockService(get()) } // Inyecta FirebaseFirestore
     factory { ExcelDataSource() }
+//    factoryOf(::StockRepository)
 
     // Repositorios
     factory {
@@ -36,15 +39,9 @@ val dataModule = module {
             get(),
             ""
         )
-    } // Inyecta StockService, ExcelDataSource y stockId  }
-    /*    factory <StockRepository> {
-            StockRepository(
-                service = get(),
-                excelDataSource = get(),
-                stockId = "" ,// Inyecta StockService,
-    //            excelData = emptyList() // Inyecta ExcelDataSource
-            )
-        }*/
+    }
+
+    factoryOf(::LastUpdateDateUseCase)
 }
 
 // Módulo para la capa de dominio (domain)
@@ -57,6 +54,8 @@ val domainModule = module {
     factory<ReadExcelUseCase> { ReadExcelUseCase(get()) }
     factory<UpdateStockByExcelFileUseCase> { UpdateStockByExcelFileUseCase(get()) }
     factory<UpdateStockModelUseCase> { UpdateStockModelUseCase(get()) }
+    factory<LastUpdateDateUseCase.GetLastUpdateDateUseCase> { get<LastUpdateDateUseCase>().GetLastUpdateDateUseCase() }
+    factory<LastUpdateDateUseCase.SetLastUpdateDateUseCase> { get<LastUpdateDateUseCase>().SetLastUpdateDateUseCase() }
 }
 
 // Módulo para la capa de UI (ui)

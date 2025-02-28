@@ -4,6 +4,8 @@ import com.mtc.data.datasource.services.ExcelDataSource
 import com.mtc.data.datasource.services.StockService
 import com.mtc.data.sourcemodels.RemoteResultStock
 import com.mtc.data.sourcemodels.RemoteResultStockDetail
+import com.mtc.data.sourcemodels.toDomain
+import com.mtc.domain.models.LastUpdateModel
 import com.mtc.domain.models.StockDetail
 import com.mtc.domain.models.StockModel
 import com.mtc.domain.models.toRemoteDomain
@@ -118,6 +120,14 @@ class StockRepository(
 
     override suspend fun updateStockModel(data: StockModel): Boolean {
         return service.updateStockModel(data.toRemoteDomain())
+    }
+
+    override suspend fun getLastUpdate(): LastUpdateModel {
+        return service.getLastUpdate().toDomain()
+    }
+
+    override suspend fun setLastUpdate(date: LastUpdateModel) {
+        service.setLastUpdate(date.toRemoteDomain())
     }
 }
 

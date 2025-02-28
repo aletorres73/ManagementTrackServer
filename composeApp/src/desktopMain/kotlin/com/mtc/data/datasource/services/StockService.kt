@@ -1,6 +1,7 @@
 package com.mtc.data.datasource.services
 
 import android.util.Log
+import com.mtc.data.sourcemodels.LastUpdateRemoteResult
 import com.mtc.data.sourcemodels.RemoteResultStock
 import com.mtc.data.sourcemodels.RemoteResultStockDetail
 import dev.gitlive.firebase.firestore.FieldPath
@@ -102,5 +103,32 @@ class StockService(private val db: FirebaseFirestore) {
             Log.e("firestore", "updateStockModel: ", e)
             false
         }
+    }
+
+    suspend fun setLastUpdate(date: LastUpdateRemoteResult) {
+        try {
+            db.collection("lastUpdate")
+                .document("lastUpdate")
+                .set(data = date, merge = true)
+            Log.e("firestore", "setLastUpdate: Successes")
+        } catch (e: Exception) {
+            Log.e("firestore", "setLastUpdate: $e")
+        }
+    }
+
+    suspend fun getLastUpdate(): LastUpdateRemoteResult {
+        return try {
+            val date = db
+                .collection("lastUpdate")
+                .document("lastUpdate")
+                .get()
+                .data<LastUpdateRemoteResult>()
+            Log.e("firestore", "getLastUpdate: $date")
+            date
+        } catch (e: Exception) {
+            Log.e("firestore", "getLastUpdate: $e")
+            LastUpdateRemoteResult()
+        }
+
     }
 }

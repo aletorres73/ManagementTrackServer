@@ -11,6 +11,7 @@ import com.mtc.domain.models.StockModel
 import com.mtc.domain.uses_cases.CheckStockIdUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
+import com.mtc.domain.uses_cases.LastUpdateDateUseCase
 import com.mtc.domain.uses_cases.SaveStockIdUseCase
 import com.mtc.domain.uses_cases.UpdateStockModelUseCase
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +23,8 @@ class StockViewModel(
     private val saveStockIdUseCase: SaveStockIdUseCase,
     private val getStockDetailUseCase: GetStockDetailUseCase,
     private val checkStockIdUseCase: CheckStockIdUseCase,
-    private val updateStockModelUseCase: UpdateStockModelUseCase
+    private val updateStockModelUseCase: UpdateStockModelUseCase,
+    private val getLastUpdateDateUseCase: LastUpdateDateUseCase.GetLastUpdateDateUseCase,
 ) : ViewModel() {
 
     var state by mutableStateOf(UiState())
@@ -38,7 +40,8 @@ class StockViewModel(
         val isSearchBarVisible: Boolean = false,
         val query: TextFieldValue = TextFieldValue(),
         val selectedTabIndex: Int = 0,
-        val resultState: String = ""
+        val resultState: String = "",
+        val lastUpdateDate: String = ""
     )
 
     fun setSelectedTabIndex(index: Int) {
@@ -48,27 +51,24 @@ class StockViewModel(
     fun init(onSeason: Boolean) {
         viewModelScope.launch {
             state = state.copy(loading = true)
-            // Fetch stock list in the background
+            val lastUpdateDateDeferred = async(Dispatchers.IO) { getLastUpdateDateUseCase() }
+            val lastUpdateDate = lastUpdateDateDeferred.await()
+            state = state.copy(lastUpdateDate = lastUpdateDate)
+            if (state.dataList.isEmpty()) {
+            }
             val stockListDeferred = async(Dispatchers.IO) {
                 getStockUseCase(onSeason)
             }
-            // Fetch stock list
             val stockList = stockListDeferred.await()
-            // Update state with stock list
             state = state.copy(dataList = stockList, stock = stockList)
-            // Fetch stock detail if list is not empty
             if (stockList.isNotEmpty() && state.sockDetail.isEmpty()) {
                 state = state.copy(loadingStockDetail = true)
-                // Fetch stock detail in the background
                 val stockDetailDeferred = async(Dispatchers.IO) {
                     getStockDetailUseCase(stockList.first().id)
                 }
-                // Fetch stock detail
                 val stockDetailList = stockDetailDeferred.await()
-                // Update state with stock detail
                 state = state.copy(sockDetail = stockDetailList)
             }
-            // Update loading states
             state = state.copy(
                 loading = false,
                 loadingStockDetail = false,
