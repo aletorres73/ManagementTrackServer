@@ -33,19 +33,11 @@ class StockRepository(
         return service.getStockArticleInfo(key).toDomain()
     }
 
-    override fun saveStockId(key: String): Boolean {
-        return if (key == stockId) {
-            println("ya se guardo")
-            false
-        } else {
-            stockId = key
-            true
-        }
+    override fun saveStockId(key: String) {
+        stockId = key
     }
 
-    override fun checkStockId(key: String): Boolean {
-        return stockId != key
-    }
+    override fun checkStockId(key: String) = stockId != key
 
     override fun RemoteResultStock.toDomain() = StockModel(
         id = id,

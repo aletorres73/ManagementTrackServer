@@ -27,7 +27,7 @@ fun Navigation() {
         }
         composable(ScreenRoutes.UpdateStockScreen.route) {
             UpdateStockScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.navigate(ScreenRoutes.StockScreen.route) }
             )
         }
     }

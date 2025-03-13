@@ -240,9 +240,12 @@ fun StockScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         AnimatedVisibility(!state.loadingStockDetail) {
-                            if (state.stock.isNotEmpty())
-                                vm.saveStockId(state.stock.first().id)
-                            GetStockDetailList(state)
+                            if (state.stock.isNotEmpty()) {
+                                val firstId = state.stock.first().id
+                                if (vm.checkStockId(firstId).not())
+                                    vm.saveStockId(firstId)
+                                GetStockDetailList(state)
+                            }
                         }
                     }
                 }

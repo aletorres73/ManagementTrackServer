@@ -16,7 +16,7 @@ import com.mtc.ui.common.LocalImage
 
 @Composable
 fun SetImageStock(image: String, imageSize: Dp = 120.dp) {
-    if (image.isNotEmpty()) {
+    if (image.isNotEmpty() && image != "Sin imagen") {
         AsyncImage(
             model = ImageRequest.Builder(LocalPlatformContext.current)
                 .data(image)

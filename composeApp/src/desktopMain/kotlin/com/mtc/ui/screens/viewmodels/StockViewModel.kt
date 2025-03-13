@@ -98,6 +98,10 @@ class StockViewModel(
         }
     }
 
+    fun checkStockId(key: String): Boolean {
+        return checkStockIdUseCase(key)
+    }
+
     fun saveQuery(valueQuery: TextFieldValue) {
         state = state.copy(query = valueQuery)
     }

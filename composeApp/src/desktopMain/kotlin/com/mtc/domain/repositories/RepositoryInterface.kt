@@ -14,7 +14,7 @@ interface RepositoryInterface {
 
     suspend fun fetchArticleInfo(key: String): StockModel
 
-    fun saveStockId(key: String): Boolean
+    fun saveStockId(key: String)
 
     fun checkStockId(key: String): Boolean
 
@@ -37,4 +37,5 @@ interface RepositoryInterface {
     suspend fun getLastUpdate(): LastUpdateModel
 
     suspend fun setLastUpdate(date: LastUpdateModel)
+
 }
