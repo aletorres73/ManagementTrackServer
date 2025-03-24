@@ -100,13 +100,13 @@ class StockRepository(
 
     override suspend fun updateStockDetailByExcelModel(excelDataList: List<String>): Boolean {
         val data = excelDataList.toDomainStockDetail()
-        println(data)
+//        println(data)
         return service.updateStockByExcelModel(data)
     }
 
     override suspend fun updateArticlesByExcelModel(excelDataList: List<String>): Boolean {
         val data = excelDataList.toDomainArticles()
-        println(data)
+//        println(data)
         return service.updateStockByExcelModel(data)
     }
 

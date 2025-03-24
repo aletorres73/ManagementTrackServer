@@ -96,7 +96,7 @@ fun UpdateStockScreen(
             },
         ) { paddingValues ->
             LoadingIndicator(
-                text = if (state.isUpdating) "Actualizando Stock en la nube ..." else "Cargando Archivo Excel...",
+                text = if (state.isUpdating) "Actualizando ${state.updatingState} en la nube ..." else "Cargando Archivo Excel...",
                 modifier = Modifier.fillMaxSize().padding(paddingValues),
                 enabled = state.isLoading || state.isUpdating,
                 progressBar = state.isUpdating,
@@ -120,11 +120,17 @@ fun UpdateStockScreen(
                 }
                 UpdateDataDialog(
                     enable = isUpdatePressed,
-                    onConfirm = {
+                    onConfirmStockUpdate = {
                         isUpdatePressed = false
                         vm.updateStockByExcelFile()
                     },
-                    onDismissRequest = { isUpdatePressed = false }
+                    onConfirmFullUpdate = {
+                        isUpdatePressed = false
+                        vm.updateArticlesAndStockByExcelFile()
+                    },
+                    onDismissRequest = { isUpdatePressed = false },
+                    confirmButtonText = "Stock",
+                    dismissButtonText = "Completa"
                 )
             }
         }

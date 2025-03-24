@@ -9,8 +9,10 @@ import dev.gitlive.firebase.firestore.FirebaseFirestore
 
 class StockService(private val db: FirebaseFirestore) {
     companion object {
-        const val COLLECTION_STOCK_DETAIL = "stock"
-        const val COLLECTION_STOCK = "articles"
+        //        const val COLLECTION_STOCK_DETAIL = "stock"
+//        const val COLLECTION_STOCK = "articles"
+        const val COLLECTION_STOCK_DETAIL = "stock_test"
+        const val COLLECTION_STOCK = "articles_test"
         const val FIELD_STOCK_NAME = "ID"
     }
 
@@ -70,9 +72,9 @@ class StockService(private val db: FirebaseFirestore) {
 
     suspend fun updateStockByExcelModel(data: RemoteResultStockDetail): Boolean {
         return try {
-            db.collection(COLLECTION_STOCK_DETAIL)
-                .document(data.idStock)
-                .set(data = data, merge = true)
+//            db.collection(COLLECTION_STOCK_DETAIL)
+//                .document(data.idStock)
+//                .set(data = data, merge = true)
             true
         } catch (e: Exception) {
             Log.e("firestore", "updateStockByExcelModel: ", e)
@@ -82,9 +84,10 @@ class StockService(private val db: FirebaseFirestore) {
 
     suspend fun updateStockByExcelModel(data: RemoteResultStock): Boolean {
         return try {
-            db.collection(COLLECTION_STOCK)
-                .document(data.id)
-                .set(data = data, merge = true)
+//            Log.i("firestore", "updateStockByExcelModel: $data")
+//            db.collection(COLLECTION_STOCK)
+//                .document(data.id)
+//                .set(data = data, merge = true)
             true
         } catch (e: Exception) {
             Log.e("firestore", "updateStockByExcelModel: ", e)

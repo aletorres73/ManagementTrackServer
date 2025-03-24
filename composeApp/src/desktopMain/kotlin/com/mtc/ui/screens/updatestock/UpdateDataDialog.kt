@@ -7,16 +7,22 @@ import com.mtc.ui.common.AlertDialogCommon
 
 @Composable
 fun UpdateDataDialog(
-    onConfirm: () -> Unit,
+    onConfirmStockUpdate: () -> Unit,
+    onConfirmFullUpdate: () -> Unit,
     onDismissRequest: () -> Unit = {},
     enable: Boolean,
+    confirmButtonText: String,
+    dismissButtonText: String
 ) {
     if (enable)
         AlertDialogCommon(
             onDismissRequest = onDismissRequest,
-            onConfirmation = onConfirm,
+            onConfirmFullUpdate = onConfirmFullUpdate,
+            onConfirmation = onConfirmStockUpdate,
+            confirmButtonText = confirmButtonText,
+            dismissButtonText = dismissButtonText,
             dialogTitle = "Sincronizar base de datos",
-            dialogText = "¿Desea actualizar la nube de firestore?",
+            dialogText = "¿Desea actualizar la nube de firestore completa o solo el stock?",
             icon = Icons.Default.Build
         )
 }

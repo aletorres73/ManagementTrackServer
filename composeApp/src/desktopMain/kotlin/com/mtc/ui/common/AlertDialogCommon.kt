@@ -17,18 +17,15 @@ import androidx.compose.ui.unit.dp
 fun AlertDialogCommon(
     onDismissRequest: () -> Unit,
     onConfirmation: () -> Unit,
+    onConfirmFullUpdate: () -> Unit,
     dialogTitle: String,
     dialogText: String,
     icon: ImageVector,
+    confirmButtonText: String = "Aceptar",
+    dismissButtonText: String = "Cancelar",
 ) {
     AlertDialog(
-        icon = {
-            Icon(
-                icon,
-                contentDescription = null,
-//                tint = LightGreen50
-            )
-        },
+        icon = { Icon(icon, contentDescription = null) },
         title = {
             Box(
                 modifier = Modifier.fillMaxWidth(),
@@ -39,7 +36,7 @@ fun AlertDialogCommon(
             Box(
                 modifier = Modifier.fillMaxWidth(),
                 contentAlignment = Alignment.Center
-            ) { Text(text = dialogText /*color = LightGreen50*/) }
+            ) { Text(text = dialogText) }
         },
         onDismissRequest = { onDismissRequest() },
         confirmButton = {
@@ -47,15 +44,15 @@ fun AlertDialogCommon(
                 onClick = { onConfirmation() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text("Aceptar" /*color = Color.LightGray*/)
+                Text(confirmButtonText)
             }
         },
         dismissButton = {
             TextButton(
-                onClick = { onDismissRequest() },
+                onClick = { onConfirmFullUpdate() },
                 modifier = Modifier.padding(horizontal = 25.dp)
             ) {
-                Text("Cancelar" /*color = Color.LightGray*/)
+                Text(dismissButtonText)
             }
         }
     )
