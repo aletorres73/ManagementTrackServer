@@ -74,21 +74,20 @@ class UpdateStockViewModel(
         viewModelScope.launch {
             try {
                 state.value.excelData.forEach { list ->
-                    updateStockByExcelFileUseCase(list)
-                    _state.value =
-                        _state.value.copy(currentProgress = _state.value.currentProgress + 1)
-//                    val isUpdated = updateStockByExcelFileUseCase(list)
-//                    if (isUpdated) {
-//                        _state.value = _state.value.copy(
-//                            currentProgress = _state.value.currentProgress + 1,
-//                        )
-//                        Log.d("UpdateStock", "Updated:\n$list") // Usa Log en lugar de println
-//                    } else {
-//                        Log.e("UpdateStock", "Error on $list") // Usa Log en lugar de println
-//                    }
-//                }
-//                setLastUpdateDate()
+//                    updateStockByExcelFileUseCase(list)
+//                    _state.value =
+//                        _state.value.copy(currentProgress = _state.value.currentProgress + 1)
+                    val isUpdated = updateStockByExcelFileUseCase(list)
+                    if (isUpdated) {
+                        _state.value = _state.value.copy(
+                            currentProgress = _state.value.currentProgress + 1,
+                        )
+                        Log.d("UpdateStock", "Updated:\n$list") // Usa Log en lugar de println
+                    } else {
+                        Log.e("UpdateStock", "Error on $list") // Usa Log en lugar de println
+                    }
                 }
+                setLastUpdateDate()
             } catch (e: Exception) {
                 Log.e("UpdateStock", "Error: $e") // Usa Log en lugar de println
                 _state.value = _state.value.copy(
