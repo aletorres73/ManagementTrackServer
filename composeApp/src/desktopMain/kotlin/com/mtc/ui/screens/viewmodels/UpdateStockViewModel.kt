@@ -118,6 +118,7 @@ class UpdateStockViewModel(
                         _state.value.copy(currentProgress = _state.value.currentProgress + 1)
                 }
                 updateStockByExcelFile()
+                setLastUpdateDate()
 //                success = true
             } catch (e: Exception) {
                 Log.e("UpdateStock", "Error: $e") // Usa Log en lugar de println

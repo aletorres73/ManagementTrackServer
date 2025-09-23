@@ -57,7 +57,7 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
         title = "Management Track Server",
         state = WindowState(
-            size = DpSize(1600.dp, 980.dp),
+            size = DpSize(1800.dp, 980.dp),
             position = WindowPosition(Alignment.Center)
         )
     ) {
