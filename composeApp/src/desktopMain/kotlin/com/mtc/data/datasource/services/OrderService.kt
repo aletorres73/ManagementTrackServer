@@ -1,0 +1,61 @@
+package com.mtc.data.datasource.services
+
+import android.util.Log
+import com.mtc.data.sourcemodels.OrderRemoteResult
+import dev.gitlive.firebase.firestore.DocumentSnapshot
+import dev.gitlive.firebase.firestore.FirebaseFirestore
+
+class OrderService(private val db: FirebaseFirestore) {
+    companion object {
+        const val COLLECTION_ORDERS = "orders"
+    }
+
+    private var lastDocumentSnapshot: DocumentSnapshot? = null
+    private var hasMore = true
+
+    fun resetPagination() {
+        lastDocumentSnapshot = null
+        hasMore = true
+
+    }
+
+    suspend fun getAllOrders(limit: Long): Pair<List<OrderRemoteResult>, Boolean> {
+        return try {
+            if (!hasMore) return emptyList<OrderRemoteResult>() to false
+
+            val query = db.collection(COLLECTION_ORDERS)
+                .orderBy("ID")
+                .limit(limit)
+                .let { if (lastDocumentSnapshot != null) it.startAfter(lastDocumentSnapshot!!) else it }
+
+            val snapshot = query.get()
+
+            if (snapshot.documents.isEmpty()) {
+                hasMore = false
+                Log.i("firestore", "on fetchClients: empty")
+                return emptyList<OrderRemoteResult>() to false
+            }
+            lastDocumentSnapshot = snapshot.documents.last()
+
+
+            val items = snapshot.documents.mapNotNull { doc ->
+                try {
+                    OrderRemoteResult(
+                        clientId = doc.get("Cliente Id") ?: "",
+                        clientName = doc.get("Razon Social") ?: ""
+                    )
+                } catch (e: Exception) {
+                    Log.e("firestore", "Error on fetchClients: $e")
+                    null
+                }
+            }
+
+            Log.i("firestore", "on fetchClients: $items")
+            items to true
+
+        } catch (e: Exception) {
+            Log.e("firestore", "Error on fetchClients: $e")
+            emptyList<OrderRemoteResult>() to false
+        }
+    }
+}

@@ -2,8 +2,10 @@ package com.mtc.di
 
 import com.mtc.data.datasource.repository.StockRepository
 import com.mtc.data.datasource.services.ExcelDataSource
+import com.mtc.data.datasource.services.OrderService
 import com.mtc.data.datasource.services.StockService
 import com.mtc.domain.uses_cases.CheckStockIdUseCase
+import com.mtc.domain.uses_cases.GetOrdersUseCase
 import com.mtc.domain.uses_cases.GetStockDetailUseCase
 import com.mtc.domain.uses_cases.GetStockUseCase
 import com.mtc.domain.uses_cases.LastUpdateDateUseCase
@@ -30,6 +32,7 @@ val dataModule = module {
 
     // Servicios
     factory { StockService(get()) } // Inyecta FirebaseFirestore
+    factory { OrderService(get()) }
     factory { ExcelDataSource() }
 //    factoryOf(::StockRepository)
 
@@ -58,6 +61,7 @@ val domainModule = module {
     factory<UpdateStockModelUseCase> { UpdateStockModelUseCase(get()) }
     factory<LastUpdateDateUseCase.GetLastUpdateDateUseCase> { get<LastUpdateDateUseCase>().GetLastUpdateDateUseCase() }
     factory<LastUpdateDateUseCase.SetLastUpdateDateUseCase> { get<LastUpdateDateUseCase>().SetLastUpdateDateUseCase() }
+    factory<GetOrdersUseCase> { GetOrdersUseCase(get()) }
 }
 
 // Módulo para la capa de UI (ui)
