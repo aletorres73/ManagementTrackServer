@@ -16,7 +16,7 @@ fun Navigation() {
 
     NavHost(
         navController = navController,
-        startDestination = /*ScreenRoutes.StockScreen.route*/ScreenRoutes.OrderScreen.route
+        startDestination = ScreenRoutes.StockScreen.route
     ) {
         composable(ScreenRoutes.StockScreen.route) {
             StockScreen(
@@ -24,6 +24,10 @@ fun Navigation() {
                     when (it) {
                         MenuOptions.UpdateStock -> {
                             navController.navigate(ScreenRoutes.UpdateStockScreen.route)
+                        }
+
+                        MenuOptions.OrderStock -> {
+                            navController.navigate(ScreenRoutes.OrderScreen.route)
                         }
                     }
                 }
@@ -35,7 +39,9 @@ fun Navigation() {
             )
         }
         composable(ScreenRoutes.OrderScreen.route) {
-            OrdersScreen()
+            OrdersScreen(
+                onBack = { navController.navigate(ScreenRoutes.StockScreen.route) }
+            )
         }
     }
 }
