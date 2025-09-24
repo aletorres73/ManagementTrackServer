@@ -3,11 +3,13 @@ package com.mtc.data.datasource.services
 import android.util.Log
 import com.mtc.data.sourcemodels.OrderRemoteResult
 import dev.gitlive.firebase.firestore.DocumentSnapshot
+import dev.gitlive.firebase.firestore.FieldPath
 import dev.gitlive.firebase.firestore.FirebaseFirestore
 
 class OrderService(private val db: FirebaseFirestore) {
     companion object {
         const val COLLECTION_ORDERS = "orders"
+        const val COLLECTION_USERS = "Usuarios"
     }
 
     private var lastDocumentSnapshot: DocumentSnapshot? = null
@@ -17,6 +19,20 @@ class OrderService(private val db: FirebaseFirestore) {
         lastDocumentSnapshot = null
         hasMore = true
 
+    }
+
+    suspend fun getUserName(userId: String): Pair<String?, String?> {
+        return try {
+            val snapshot = db.collection(COLLECTION_USERS)
+                .where { FieldPath("ID").equalTo(userId) }
+                .get()
+                .documents
+                .map { it.get("NOMBRE") as? String to it.get("APELLIDO") as? String }
+            snapshot.first()
+        } catch (e: Exception) {
+            Log.e("firestore", "Error on getUserName: $e")
+            "" to ""
+        }
     }
 
     suspend fun getAllOrders(limit: Long): Pair<List<OrderRemoteResult>, Boolean> {

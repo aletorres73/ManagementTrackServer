@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.mtc.domain.entities.MenuOptions
 import com.mtc.domain.entities.ScreenRoutes
+import com.mtc.ui.screens.orders.OrdersScreen
 import com.mtc.ui.screens.stock.StockScreen
 import com.mtc.ui.screens.updatestock.UpdateStockScreen
 
@@ -13,7 +14,10 @@ import com.mtc.ui.screens.updatestock.UpdateStockScreen
 fun Navigation() {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = ScreenRoutes.StockScreen.route) {
+    NavHost(
+        navController = navController,
+        startDestination = /*ScreenRoutes.StockScreen.route*/ScreenRoutes.OrderScreen.route
+    ) {
         composable(ScreenRoutes.StockScreen.route) {
             StockScreen(
                 onMenuItemClick = {
@@ -29,6 +33,9 @@ fun Navigation() {
             UpdateStockScreen(
                 onBack = { navController.navigate(ScreenRoutes.StockScreen.route) }
             )
+        }
+        composable(ScreenRoutes.OrderScreen.route) {
+            OrdersScreen()
         }
     }
 }
