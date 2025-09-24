@@ -2,6 +2,7 @@ package com.mtc.ui.screens.orders
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -65,11 +66,14 @@ fun OrderDetailCard(order: OrderModel) {
     HorizontalDivider(color = Color.Black)
 
     // 🔹 Información general
+    Spacer(Modifier.height(8.dp))
     Text(text = "Fecha: ${order.date}", style = MaterialTheme.typography.bodyMedium)
+    Spacer(Modifier.height(8.dp))
 
 
     // 🔹 Detalle de artículos
     Text(text = "Artículos:", style = MaterialTheme.typography.titleSmall)
+
     order.orderDetail.forEach { detail ->
         Card(
             modifier = Modifier
@@ -103,6 +107,8 @@ fun OrderDetailCard(order: OrderModel) {
 
     // 🔹 Comentarios
     Text(text = "Comentarios:", style = MaterialTheme.typography.titleSmall)
+    Spacer(Modifier.height(8.dp))
+
     if (comments.isEmpty()) {
         Text(
             "Sin comentarios aún",

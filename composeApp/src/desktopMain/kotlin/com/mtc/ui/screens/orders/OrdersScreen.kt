@@ -10,16 +10,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -89,7 +92,7 @@ fun OrdersScreen(onBack: () -> Unit) {
                                 contentDescription = "Back"
                             )
                         }
-                    }
+                    },
                 )
             }
         ) { paddingValues ->
@@ -101,11 +104,32 @@ fun OrdersScreen(onBack: () -> Unit) {
                 Row(
                     modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 16.dp)
                 ) {
-                    LazyColumn(
+                    Column(
                         modifier = Modifier.weight(0.5f)
                     ) {
-                        items(orderList) { order ->
-                            OrderCard(order) { selectedOrder = order }
+                        var searchText by remember { mutableStateOf("") }
+                        OutlinedTextField(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                            value = searchText,
+                            onValueChange = { searchText = it },
+                            label = {
+                                Text(
+                                    "Ingrese Cliente / Vendedor",
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            },
+                            singleLine = true,
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.Search,
+                                    contentDescription = "Search"
+                                )
+                            }
+                        )
+                        LazyColumn {
+                            items(orderList) { order ->
+                                OrderCard(order) { selectedOrder = order }
+                            }
                         }
                     }
 
@@ -118,9 +142,9 @@ fun OrdersScreen(onBack: () -> Unit) {
                         selectedOrder?.let { order ->
                             Column(
                                 modifier = Modifier
-//                                    .width(350.dp) // 👈 ancho fijo del panel derecho
                                     .fillMaxHeight()
-                                    .border(1.dp, Color.Black, RoundedCornerShape(8.dp))
+                                    .padding(8.dp)
+                                    .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
                                     .padding(8.dp)
                             ) {
                                 OrderDetailCard(order)
