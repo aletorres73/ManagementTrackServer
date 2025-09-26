@@ -28,6 +28,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,40 +37,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.mtc.domain.models.OrderDetailModel
-import com.mtc.domain.models.OrderModel
 import com.mtc.ui.common.Screen
+import com.mtc.ui.screens.viewmodels.OrdersViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.annotation.KoinExperimentalAPI
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, KoinExperimentalAPI::class)
 @Composable
-fun OrdersScreen(onBack: () -> Unit) {
+fun OrdersScreen(
+    vm: OrdersViewModel = koinViewModel(),
+    onBack: () -> Unit
+) {
+    val state by vm.state.collectAsState()
 
+    var data by remember { mutableStateOf(state.orders) }
+    var selectedOrder by remember { mutableStateOf(state.orders.firstOrNull()) }
+    val userName by remember { mutableStateOf("") }
 
-    val orderList = (1..10).map { order ->
-        OrderModel(
-            id = order,
-            clientId = "C$order",
-            clientName = "Client $order",
-            userId = "U01",
-            comments = emptyList(),
-            deliveryTime = "",
-            date = "24/09/2025",
-            orderDetail = (1..3).map {
-                OrderDetailModel(
-                    id = "$it",
-                    article = "Article $it",
-                    modules = it,
-                    color = "Color $it",
-                )
-            }.toMutableList(),
-            isComplete = false,
-            inProgress = false,
-            isFinished = false,
-            isPending = true
-        )
+    LaunchedEffect(state.orders) {
+        if (state.orders.isNotEmpty()) {
+            selectedOrder = state.orders.first()
+            data = state.orders
+        }
     }
-
-    var selectedOrder by remember { mutableStateOf<OrderModel?>(orderList.first()) }
 
     Screen {
         Scaffold(
@@ -107,13 +98,12 @@ fun OrdersScreen(onBack: () -> Unit) {
                         modifier = Modifier.weight(0.5f)
                     ) {
                         var searchText by remember { mutableStateOf("") }
-                        var data by remember { mutableStateOf(orderList) }
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                             value = searchText,
                             onValueChange = {
                                 searchText = it
-                                data = orderList.filter { order ->
+                                data = state.orders.filter { order ->
                                     order.clientName.contains(searchText, ignoreCase = true) ||
                                             order.id.toString()
                                                 .contains(searchText, ignoreCase = true)
@@ -136,7 +126,7 @@ fun OrdersScreen(onBack: () -> Unit) {
                         )
                         LazyColumn {
                             items(data) { order ->
-                                OrderCard(order) { selectedOrder = order }
+                                OrderCard(order, userName) { selectedOrder = order }
                             }
                         }
                     }
@@ -147,18 +137,18 @@ fun OrdersScreen(onBack: () -> Unit) {
                         enter = slideInHorizontally(initialOffsetX = { it }),
                         exit = slideOutHorizontally(targetOffsetX = { it })
                     ) {
-//                        selectedOrder?.let { order ->
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxHeight()
-                                    .padding(8.dp)
-                                    .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
-                                    .padding(8.dp)
-                            ) {
-                                OrderDetailCard(selectedOrder!!)
+                        Column(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .padding(8.dp)
+                                .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
+                                .padding(8.dp)
+                        ) {
+                            selectedOrder?.let {
+                                OrderDetailCard(it)
                             }
                         }
-//                    }
+                    }
                 }
             }
         }

@@ -14,6 +14,7 @@ import com.mtc.domain.uses_cases.SaveStockIdUseCase
 import com.mtc.domain.uses_cases.UpdateArticlesByExcelUseCase
 import com.mtc.domain.uses_cases.UpdateStockByExcelFileUseCase
 import com.mtc.domain.uses_cases.UpdateStockModelUseCase
+import com.mtc.ui.screens.viewmodels.OrdersViewModel
 import com.mtc.ui.screens.viewmodels.StockViewModel
 import com.mtc.ui.screens.viewmodels.UpdateStockViewModel
 import dev.gitlive.firebase.Firebase
@@ -77,6 +78,7 @@ val uiModule = module {
     }*/
     viewModelOf(::StockViewModel)
     viewModelOf(::UpdateStockViewModel)
+    viewModelOf(::OrdersViewModel)
 }
 
 // Inicialización de Koin

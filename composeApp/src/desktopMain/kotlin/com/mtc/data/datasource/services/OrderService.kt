@@ -1,6 +1,7 @@
 package com.mtc.data.datasource.services
 
 import android.util.Log
+import com.google.firebase.firestore.Query
 import com.mtc.data.sourcemodels.OrderRemoteResult
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.FieldPath
@@ -40,7 +41,7 @@ class OrderService(private val db: FirebaseFirestore) {
             if (!hasMore) return emptyList<OrderRemoteResult>() to false
 
             val query = db.collection(COLLECTION_ORDERS)
-                .orderBy("ID")
+                .orderBy("ID", Query.Direction.DESCENDING)
                 .limit(limit)
                 .let { if (lastDocumentSnapshot != null) it.startAfter(lastDocumentSnapshot!!) else it }
 
@@ -48,29 +49,29 @@ class OrderService(private val db: FirebaseFirestore) {
 
             if (snapshot.documents.isEmpty()) {
                 hasMore = false
-                Log.i("firestore", "on fetchClients: empty")
+                Log.i("firestore", "on fetchOrders: empty")
                 return emptyList<OrderRemoteResult>() to false
             }
             lastDocumentSnapshot = snapshot.documents.last()
 
-
             val items = snapshot.documents.mapNotNull { doc ->
                 try {
-                    OrderRemoteResult(
-                        clientId = doc.get("Cliente Id") ?: "",
-                        clientName = doc.get("Razon Social") ?: ""
-                    )
+                    doc.data<OrderRemoteResult>()
+                    /*                   OrderRemoteResult(
+                                           clientId = doc.get("Cliente Id") ?: "",
+                                           clientName = doc.get("Razon Social") ?: ""
+                                       )*/
                 } catch (e: Exception) {
-                    Log.e("firestore", "Error on fetchClients: $e")
+                    Log.e("firestore", "Error on fetchOrders: $e")
                     null
                 }
             }
 
-            Log.i("firestore", "on fetchClients: $items")
+            Log.i("firestore", "on fetchOrders: $items")
             items to true
 
         } catch (e: Exception) {
-            Log.e("firestore", "Error on fetchClients: $e")
+            Log.e("firestore", "Error on fetchOrders: $e")
             emptyList<OrderRemoteResult>() to false
         }
     }

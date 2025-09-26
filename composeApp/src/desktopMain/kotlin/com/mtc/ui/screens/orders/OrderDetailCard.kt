@@ -1,22 +1,24 @@
 package com.mtc.ui.screens.orders
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Divider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -40,14 +42,13 @@ fun OrderDetailCard(order: OrderModel) {
     val comments = remember { mutableStateListOf(*order.comments.toTypedArray()) }
     var newComment by remember { mutableStateOf("") }
 
-
     // 🔹 Cabecera
     Text(
         text = "Detalle de pedido",
         style = MaterialTheme.typography.titleLarge,
         fontWeight = FontWeight.Bold
     )
-
+    Spacer(Modifier.height(8.dp))
     Text(
         text = "Cliente: ${order.clientName}",
         style = MaterialTheme.typography.titleMedium
@@ -62,53 +63,62 @@ fun OrderDetailCard(order: OrderModel) {
         StatusChip(OrderStatus.InProgress.state, order.inProgress)
         StatusChip(OrderStatus.Completed.state, order.isFinished)
     }
-
+    Spacer(Modifier.height(8.dp))
     HorizontalDivider(color = Color.Black)
 
     // 🔹 Información general
     Spacer(Modifier.height(8.dp))
-    Text(text = "Fecha: ${order.date}", style = MaterialTheme.typography.bodyMedium)
+    Text(text = "Fecha de carga: ${order.date}", style = MaterialTheme.typography.titleMedium)
+    Text(text = "Pedido ID: ${order.id}", style = MaterialTheme.typography.titleMedium)
+
     Spacer(Modifier.height(8.dp))
 
-
-    // 🔹 Detalle de artículos
-    Text(text = "Artículos:", style = MaterialTheme.typography.titleSmall)
-
-    order.orderDetail.forEach { detail ->
-        Card(
+    // 🔹 Detalle de artículos en formato tabla
+    Spacer(Modifier.height(8.dp))
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, Color.Gray, RoundedCornerShape(4.dp))
+    ) {
+        // Encabezados
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 3.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .padding(vertical = 6.dp, horizontal = 8.dp)
         ) {
+            Text("Artículo", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            Text("Color", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            Text("Módulos", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+        }
+
+        // Filas
+        order.orderDetail.forEach { detail ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 8.dp, horizontal = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .padding(vertical = 4.dp, horizontal = 8.dp)
             ) {
-                Text(text = detail.article, style = MaterialTheme.typography.titleMedium)
-                VerticalDivider(color = Color.Black, modifier = Modifier.height(15.dp))
                 Text(
-                    text = "Color: ${detail.color}",
+                    detail.article,
+                    Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium
                 )
-                VerticalDivider(color = Color.Black, modifier = Modifier.height(15.dp))
+                Text(detail.color, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    text = "Módulos: ${detail.modules}",
+                    detail.modules.toString(),
+                    Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
+            Divider()
         }
     }
 
-    HorizontalDivider(color = Color.Black)
-
     // 🔹 Comentarios
+    Spacer(Modifier.height(8.dp))
     Text(text = "Comentarios:", style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(8.dp))
-
     if (comments.isEmpty()) {
         Text(
             "Sin comentarios aún",
@@ -129,6 +139,7 @@ fun OrderDetailCard(order: OrderModel) {
     }
 
     // 🔹 Caja para agregar nuevo comentario
+    Spacer(Modifier.height(12.dp))
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -159,5 +170,4 @@ fun OrderDetailCard(order: OrderModel) {
             )
         }
     }
-
 }
