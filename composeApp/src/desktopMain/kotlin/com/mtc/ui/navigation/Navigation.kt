@@ -16,7 +16,7 @@ fun Navigation() {
 
     NavHost(
         navController = navController,
-        startDestination = ScreenRoutes.StockScreen.route
+        startDestination = ScreenRoutes.OrderScreen.route
     ) {
         composable(ScreenRoutes.StockScreen.route) {
             StockScreen(

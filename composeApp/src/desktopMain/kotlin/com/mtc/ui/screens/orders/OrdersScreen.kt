@@ -43,7 +43,6 @@ import com.mtc.ui.common.Screen
 @Composable
 fun OrdersScreen(onBack: () -> Unit) {
 
-//    var isOrderClicked by remember { mutableStateOf(false) }
 
     val orderList = (1..10).map { order ->
         OrderModel(
@@ -108,10 +107,19 @@ fun OrdersScreen(onBack: () -> Unit) {
                         modifier = Modifier.weight(0.5f)
                     ) {
                         var searchText by remember { mutableStateOf("") }
+                        var data by remember { mutableStateOf(orderList) }
                         OutlinedTextField(
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                             value = searchText,
-                            onValueChange = { searchText = it },
+                            onValueChange = {
+                                searchText = it
+                                data = orderList.filter { order ->
+                                    order.clientName.contains(searchText, ignoreCase = true) ||
+                                            order.id.toString()
+                                                .contains(searchText, ignoreCase = true)
+
+                                }
+                            },
                             label = {
                                 Text(
                                     "Ingrese Cliente / Vendedor",
@@ -127,7 +135,7 @@ fun OrdersScreen(onBack: () -> Unit) {
                             }
                         )
                         LazyColumn {
-                            items(orderList) { order ->
+                            items(data) { order ->
                                 OrderCard(order) { selectedOrder = order }
                             }
                         }
@@ -139,7 +147,7 @@ fun OrdersScreen(onBack: () -> Unit) {
                         enter = slideInHorizontally(initialOffsetX = { it }),
                         exit = slideOutHorizontally(targetOffsetX = { it })
                     ) {
-                        selectedOrder?.let { order ->
+//                        selectedOrder?.let { order ->
                             Column(
                                 modifier = Modifier
                                     .fillMaxHeight()
@@ -147,10 +155,10 @@ fun OrdersScreen(onBack: () -> Unit) {
                                     .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
                                     .padding(8.dp)
                             ) {
-                                OrderDetailCard(order)
+                                OrderDetailCard(selectedOrder!!)
                             }
                         }
-                    }
+//                    }
                 }
             }
         }
