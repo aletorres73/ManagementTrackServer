@@ -28,7 +28,6 @@ class OrdersViewModel(
         getOrdersUseCase.resetPagination()
         loadNextPage()
     }
-    /*todo obtener pares*/
     /*todo  setear comentarios */
     /*todo boton actualizar order detail */
 

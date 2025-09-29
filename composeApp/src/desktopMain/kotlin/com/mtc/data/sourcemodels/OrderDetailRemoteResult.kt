@@ -15,4 +15,6 @@ data class OrderDetailRemoteResult(
     var quantity: Int = 0,
     @SerialName("COLOR")
     var color: String = "",
+    @SerialName("MODULOS")
+    var modules: Int = 0
 )

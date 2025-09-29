@@ -8,15 +8,17 @@ import com.mtc.domain.models.OrderModel
 fun OrderDetailModel.toOrderDetailRemoteResult() = OrderDetailRemoteResult(
     id = id,
     article = article,
-    quantity = modules,
+    quantity = quantity,
     color = color,
+    modules = modules
 )
 
 fun OrderDetailRemoteResult.toOrderDetailModel() = OrderDetailModel(
     id = id,
     article = article,
-    modules = quantity,
+    modules = modules,
     color = color,
+    quantity = quantity
 )
 
 fun OrderModel.toOrderRemoteResult() = OrderRemoteResult(

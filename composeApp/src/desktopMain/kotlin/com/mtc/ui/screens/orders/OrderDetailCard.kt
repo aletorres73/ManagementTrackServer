@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mtc.domain.entities.OrderStatus
 import com.mtc.domain.models.CommentModel
@@ -89,7 +90,18 @@ fun OrderDetailCard(order: OrderModel) {
         ) {
             Text("Artículo", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
             Text("Color", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-            Text("Módulos", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+            Text(
+                "Módulos",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                "Pares",
+                Modifier.weight(1f),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center
+            )
         }
 
         // Filas
@@ -108,7 +120,15 @@ fun OrderDetailCard(order: OrderModel) {
                 Text(
                     detail.modules.toString(),
                     Modifier.weight(1f),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+
+                )
+                Text(
+                    detail.quantity.toString(),
+                    Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
                 )
             }
             Divider()
