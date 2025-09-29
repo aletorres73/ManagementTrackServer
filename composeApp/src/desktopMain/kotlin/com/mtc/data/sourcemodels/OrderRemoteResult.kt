@@ -29,5 +29,7 @@ data class OrderRemoteResult(
     @SerialName("PENDIENTE")
     var isPending: Boolean = true,
     @SerialName("ID USUARIO")
-    var userId: String = ""
+    var userId: String = "",
+    @SerialName("NOMBRE USUARIO")
+    var userName: String = ""
 )

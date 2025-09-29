@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.mtc.domain.models.OrderModel
 
 @Composable
-fun OrderCard(order: OrderModel, userName: String, onClickListener: () -> Unit) {
+fun OrderCard(order: OrderModel, onClickListener: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -31,20 +31,23 @@ fun OrderCard(order: OrderModel, userName: String, onClickListener: () -> Unit) 
                 .padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            val modifierRow = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+            val horizontal = Arrangement.spacedBy(50.dp)
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = modifierRow,
+                horizontalArrangement = horizontal
             ) {
                 InfoText(text = "Pedido:", value = order.id.toString())
                 InfoText(text = "Fecha:", value = order.date)
             }
+            HorizontalDivider()
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                modifier = modifierRow,
+                horizontalArrangement = horizontal
             )
             {
                 InfoText(text = "Cliente:", value = order.clientName)
-                InfoText(text = "Vendedor:", value = userName)
+                InfoText(text = "Vendedor:", value = order.userName)
             }
         }
         HorizontalDivider()

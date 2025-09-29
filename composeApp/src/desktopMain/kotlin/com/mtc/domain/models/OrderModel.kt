@@ -5,6 +5,7 @@ data class OrderModel(
     val clientId: String,
     val clientName: String,
     val userId: String,
+    val userName: String,
     var comments: List<CommentModel>, // comentario y fecha
     val deliveryTime: String,
     val date: String,

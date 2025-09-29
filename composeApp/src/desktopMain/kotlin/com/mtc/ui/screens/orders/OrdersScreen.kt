@@ -52,7 +52,6 @@ fun OrdersScreen(
 
     var data by remember { mutableStateOf(state.orders) }
     var selectedOrder by remember { mutableStateOf(state.orders.firstOrNull()) }
-    val userName by remember { mutableStateOf("") }
 
     LaunchedEffect(state.orders) {
         if (state.orders.isNotEmpty()) {
@@ -126,7 +125,7 @@ fun OrdersScreen(
                         )
                         LazyColumn {
                             items(data) { order ->
-                                OrderCard(order, userName) { selectedOrder = order }
+                                OrderCard(order) { selectedOrder = order }
                             }
                         }
                     }
