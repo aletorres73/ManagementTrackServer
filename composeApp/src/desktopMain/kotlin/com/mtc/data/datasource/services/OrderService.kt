@@ -75,4 +75,14 @@ class OrderService(private val db: FirebaseFirestore) {
             emptyList<OrderRemoteResult>() to false
         }
     }
+
+    suspend fun updateOrder(order: OrderRemoteResult): Boolean {
+        return try {
+            db.collection(COLLECTION_ORDERS).document(order.id.toString()).set(order)
+            true
+        } catch (e: Exception) {
+            Log.e("firestore", "Error on updateOrder: $e")
+            false
+        }
+    }
 }

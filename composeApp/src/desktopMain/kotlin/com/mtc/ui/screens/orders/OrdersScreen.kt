@@ -144,7 +144,9 @@ fun OrdersScreen(
                                 .padding(8.dp)
                         ) {
                             selectedOrder?.let {
-                                OrderDetailCard(it)
+                                OrderDetailCard(it) { orderUpdated ->
+                                    vm.updateOrder(orderUpdated)
+                                }
                             }
                         }
                     }

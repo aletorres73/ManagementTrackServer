@@ -56,4 +56,25 @@ class OrdersViewModel(
             }
         }
     }
+
+    fun updateOrder(order: OrderModel) {
+        viewModelScope.launch {
+            _state.update { it.copy(updatingData = true) }
+            val result = getOrdersUseCase.updateOrder(order)
+            if (result) {
+                _state.update { it.copy(updatingData = false) }
+            } else {
+                _state.update {
+                    it.copy(
+                        updatingData = false,
+                        error = "Error al actualizar el pedido"
+                    )
+                }
+            }
+        }
+    }
+
+    fun cleanError() {
+        _state.update { it.copy(error = null) }
+    }
 }

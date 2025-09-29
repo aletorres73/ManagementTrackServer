@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Divider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -20,8 +21,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,9 +40,15 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun OrderDetailCard(order: OrderModel) {
-    val comments = remember { mutableStateListOf(*order.comments.toTypedArray()) }
+fun OrderDetailCard(order: OrderModel, onUpdateOrder: (OrderModel) -> Unit) {
+    var comments by remember { mutableStateOf(order.comments.toMutableList()) }
     var newComment by remember { mutableStateOf("") }
+    var orderUpdated by remember { mutableStateOf(order) }
+
+    LaunchedEffect(order) {
+        orderUpdated = order
+        comments = order.comments.toMutableList()
+    }
 
     // 🔹 Cabecera
     Text(
@@ -60,9 +67,15 @@ fun OrderDetailCard(order: OrderModel) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatusChip(OrderStatus.Pending.state, order.isPending)
-        StatusChip(OrderStatus.InProgress.state, order.inProgress)
-        StatusChip(OrderStatus.Completed.state, order.isFinished)
+        StatusChip(OrderStatus.Pending.state, orderUpdated.isPending) {
+            orderUpdated = setStatus(OrderStatus.Pending, orderUpdated)
+        }
+        StatusChip(OrderStatus.InProgress.state, orderUpdated.inProgress) {
+            orderUpdated = setStatus(OrderStatus.InProgress, orderUpdated)
+        }
+        StatusChip(OrderStatus.Completed.state, orderUpdated.isFinished) {
+            orderUpdated = setStatus(OrderStatus.Completed, orderUpdated)
+        }
     }
     Spacer(Modifier.height(8.dp))
     HorizontalDivider(color = Color.Black)
@@ -105,7 +118,7 @@ fun OrderDetailCard(order: OrderModel) {
         }
 
         // Filas
-        order.orderDetail.forEach { detail ->
+        orderUpdated.orderDetail.forEach { detail ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -180,7 +193,6 @@ fun OrderDetailCard(order: OrderModel) {
                 if (newComment.isNotBlank()) {
                     comments.add(CommentModel(newComment, formatDate))
                     newComment = ""
-//                    onAddComments(comments)
                 }
             }
         ) {
@@ -188,6 +200,41 @@ fun OrderDetailCard(order: OrderModel) {
                 imageVector = Icons.AutoMirrored.Filled.Send,
                 contentDescription = "Enviar comentario"
             )
+        }
+    }
+
+    // 🔹 Cálculo de cambios
+    val hasStatusChanged = orderUpdated != order
+    val hasCommentsChanged = comments.toList() != order.comments
+    val hasChanges = hasStatusChanged || hasCommentsChanged
+
+    Spacer(Modifier.height(16.dp))
+    Button(
+        onClick = {
+            orderUpdated.comments = comments.toList()
+            println("orderUpdated: $orderUpdated")
+            println("comments: $comments")
+            onUpdateOrder(orderUpdated)
+        },
+        enabled = hasChanges
+    ) {
+        Text("Actualizar orden")
+    }
+
+}
+
+fun setStatus(orderStatus: OrderStatus, order: OrderModel): OrderModel {
+    return when (orderStatus) {
+        OrderStatus.Completed -> {
+            order.copy(isFinished = true, isPending = false, inProgress = false)
+        }
+
+        OrderStatus.Pending -> {
+            order.copy(isPending = true, isFinished = false, inProgress = false)
+        }
+
+        OrderStatus.InProgress -> {
+            order.copy(inProgress = true, isPending = false, isFinished = false)
         }
     }
 }

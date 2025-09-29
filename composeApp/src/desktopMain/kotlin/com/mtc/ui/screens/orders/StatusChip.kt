@@ -8,9 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 @Composable
-fun StatusChip(text: String, isActive: Boolean) {
+fun StatusChip(text: String, isActive: Boolean, onClick: () -> Unit) {
     AssistChip(
-        onClick = {},
+        onClick = { onClick() },
         label = { Text(text) },
         colors = AssistChipDefaults.assistChipColors(
             containerColor = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else Color.Transparent,

@@ -2,6 +2,7 @@ package com.mtc.domain.uses_cases
 
 import com.mtc.data.datasource.services.OrderService
 import com.mtc.domain.mappers.toOrderModel
+import com.mtc.domain.mappers.toOrderRemoteResult
 import com.mtc.domain.models.OrderModel
 
 class GetOrdersUseCase(private val service: OrderService) {
@@ -20,4 +21,6 @@ class GetOrdersUseCase(private val service: OrderService) {
         currentPage = 0
         service.resetPagination()
     }
+
+    suspend fun updateOrder(order: OrderModel) = service.updateOrder(order.toOrderRemoteResult())
 }
