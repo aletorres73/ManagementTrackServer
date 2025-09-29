@@ -63,6 +63,7 @@ class OrdersViewModel(
             val result = getOrdersUseCase.updateOrder(order)
             if (result) {
                 _state.update { it.copy(updatingData = false) }
+                loadNextPage()
             } else {
                 _state.update {
                     it.copy(

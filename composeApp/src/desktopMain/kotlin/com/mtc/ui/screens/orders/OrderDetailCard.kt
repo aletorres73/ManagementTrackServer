@@ -41,13 +41,11 @@ import java.util.Locale
 
 @Composable
 fun OrderDetailCard(order: OrderModel, onUpdateOrder: (OrderModel) -> Unit) {
-    var comments by remember { mutableStateOf(order.comments.toMutableList()) }
     var newComment by remember { mutableStateOf("") }
     var orderUpdated by remember { mutableStateOf(order) }
 
     LaunchedEffect(order) {
         orderUpdated = order
-        comments = order.comments.toMutableList()
     }
 
     // 🔹 Cabecera
@@ -152,14 +150,14 @@ fun OrderDetailCard(order: OrderModel, onUpdateOrder: (OrderModel) -> Unit) {
     Spacer(Modifier.height(8.dp))
     Text(text = "Comentarios:", style = MaterialTheme.typography.titleSmall)
     Spacer(Modifier.height(8.dp))
-    if (comments.isEmpty()) {
+    if (orderUpdated.comments.isEmpty()) {
         Text(
             "Sin comentarios aún",
             style = MaterialTheme.typography.bodyMedium,
             color = Color.Gray
         )
     } else {
-        comments.forEach { comment ->
+        orderUpdated.comments.forEach { comment ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -191,7 +189,12 @@ fun OrderDetailCard(order: OrderModel, onUpdateOrder: (OrderModel) -> Unit) {
                 val formatDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
                     .format(Date())
                 if (newComment.isNotBlank()) {
-                    comments.add(CommentModel(newComment, formatDate))
+                    orderUpdated = orderUpdated.copy(
+                        comments = orderUpdated.comments + CommentModel(
+                            newComment,
+                            formatDate
+                        )
+                    )
                     newComment = ""
                 }
             }
@@ -204,19 +207,15 @@ fun OrderDetailCard(order: OrderModel, onUpdateOrder: (OrderModel) -> Unit) {
     }
 
     // 🔹 Cálculo de cambios
-    val hasStatusChanged = orderUpdated != order
-    val hasCommentsChanged = comments.toList() != order.comments
-    val hasChanges = hasStatusChanged || hasCommentsChanged
+    val hasChanged = orderUpdated != order
 
     Spacer(Modifier.height(16.dp))
     Button(
         onClick = {
-            orderUpdated.comments = comments.toList()
             println("orderUpdated: $orderUpdated")
-            println("comments: $comments")
             onUpdateOrder(orderUpdated)
         },
-        enabled = hasChanges
+        enabled = hasChanged
     ) {
         Text("Actualizar orden")
     }
