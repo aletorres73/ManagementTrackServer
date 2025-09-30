@@ -10,7 +10,7 @@ class GetOrdersUseCase(private val service: OrderService) {
 
     suspend operator fun invoke(): Pair<List<OrderModel>, Boolean> {
         val pageSize = 15
-        val (items, _) = service.getAllOrders(pageSize.toLong())
+        val (items, _) = service.getAllOrders(pageSize.toLong(), "PENDIENTE", true)
         currentPage++
         val hasMore = items.size == pageSize
         return items.map { it.toOrderModel() } to hasMore

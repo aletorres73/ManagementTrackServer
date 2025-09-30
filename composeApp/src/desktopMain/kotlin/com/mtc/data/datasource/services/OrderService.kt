@@ -36,12 +36,17 @@ class OrderService(private val db: FirebaseFirestore) {
         }
     }
 
-    suspend fun getAllOrders(limit: Long): Pair<List<OrderRemoteResult>, Boolean> {
+    suspend fun getAllOrders(
+        limit: Long,
+        filter: String,
+        value: Boolean
+    ): Pair<List<OrderRemoteResult>, Boolean> {
         return try {
             if (!hasMore) return emptyList<OrderRemoteResult>() to false
 
             val query = db.collection(COLLECTION_ORDERS)
                 .orderBy("ID", Query.Direction.DESCENDING)
+                .where { filter equalTo value }
                 .limit(limit)
                 .let { if (lastDocumentSnapshot != null) it.startAfter(lastDocumentSnapshot!!) else it }
 

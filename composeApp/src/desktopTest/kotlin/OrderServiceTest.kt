@@ -64,7 +64,10 @@ class OrderServiceTest {
 
     @Test
     fun testGetAllOrders() = runBlocking {
-        val result = service.getAllOrders(10)
-        println(result)
+        val filters = listOf("PENDIENTE", "EN PROCESO", "FINALIZADO")
+        filters.forEach { filter ->
+            val result = service.getAllOrders(10, filter, true)
+            println(result)
+        }
     }
 }
