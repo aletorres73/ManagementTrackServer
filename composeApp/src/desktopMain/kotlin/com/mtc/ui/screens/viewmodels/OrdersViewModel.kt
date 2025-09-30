@@ -2,6 +2,7 @@ package com.mtc.ui.screens.viewmodels
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.mtc.domain.entities.OrderStatus
 import com.mtc.domain.models.OrderModel
 import com.mtc.domain.uses_cases.GetOrdersUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,18 +20,19 @@ class OrdersViewModel(
         val error: String? = null,
         val hasMore: Boolean = true,
         val updatingData: Boolean = false,
+        val filterOrderState: String = OrderStatus.Pending.state
     )
 
     private val _state = MutableStateFlow(UiState())
     val state = _state.asStateFlow()
 
     sealed class UiEvent(open val message: String) {
-        data object Idle : UiEvent("")
+        data class Idle(override val message: String = "") : UiEvent(message)
         data object OrderUpdated : UiEvent("Pedido actualizado correctamente")
         data class Error(override val message: String) : UiEvent("Error al actualizar el pedido")
     }
 
-    private val _event = MutableStateFlow<UiEvent>(UiEvent.Idle)
+    private val _event = MutableStateFlow<UiEvent>(UiEvent.Idle())
     val event = _event.asStateFlow()
 
     init {
@@ -48,11 +50,15 @@ class OrdersViewModel(
         fetchOrders(clear = true) // ✅ reemplaza datos
     }
 
-    private fun fetchOrders(clear: Boolean) {
+    private fun fetchOrders(
+        clear: Boolean,
+        filter: String = _state.value.filterOrderState,
+        value: Boolean = true
+    ) {
         viewModelScope.launch {
             _state.update { it.copy(updatingData = true) }
             try {
-                val (newData, hasMore) = getOrdersUseCase()
+                val (newData, hasMore) = getOrdersUseCase(filter, value)
 
                 val updateData = if (clear) {
                     newData // 🔹 reemplaza
@@ -67,9 +73,11 @@ class OrdersViewModel(
                         updatingData = false
                     )
                 }
+                _event.value = UiEvent.Idle("Ordenes cargadas correctamente")
                 println("Orders: $updateData")
             } catch (e: Exception) {
                 _state.update { it.copy(updatingData = false, error = e.message) }
+                _event.value = UiEvent.Error("Error al cargar ordenes")
                 println("Error: ${e.message}")
             }
         }
@@ -100,7 +108,12 @@ class OrdersViewModel(
     }
 
     fun cleanEvent() {
-        _event.value = UiEvent.Idle
+        _event.value = UiEvent.Idle("")
         cleanError()
+    }
+
+    fun updateFilterState(state: String) {
+        _state.update { it.copy(filterOrderState = state) }
+        refresh()
     }
 }

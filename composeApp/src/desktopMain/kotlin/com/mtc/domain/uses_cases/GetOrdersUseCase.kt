@@ -8,9 +8,12 @@ import com.mtc.domain.models.OrderModel
 class GetOrdersUseCase(private val service: OrderService) {
     private var currentPage = 0
 
-    suspend operator fun invoke(): Pair<List<OrderModel>, Boolean> {
+    suspend operator fun invoke(
+        filter: String = "PENDIENTE",
+        value: Boolean = true
+    ): Pair<List<OrderModel>, Boolean> {
         val pageSize = 15
-        val (items, _) = service.getAllOrders(pageSize.toLong(), "PENDIENTE", true)
+        val (items, _) = service.getAllOrders(pageSize.toLong(), filter, value)
         currentPage++
         val hasMore = items.size == pageSize
         return items.map { it.toOrderModel() } to hasMore

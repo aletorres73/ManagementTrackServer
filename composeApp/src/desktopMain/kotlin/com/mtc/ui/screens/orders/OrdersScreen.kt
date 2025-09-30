@@ -3,8 +3,8 @@ package com.mtc.ui.screens.orders
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,11 +19,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -40,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.mtc.domain.entities.OrderStatus
+import com.mtc.ui.common.LoadingIndicator
 import com.mtc.ui.common.Screen
 import com.mtc.ui.screens.viewmodels.OrdersViewModel
 import kotlinx.coroutines.launch
@@ -65,23 +69,44 @@ fun OrdersScreen(
         if (state.orders.isNotEmpty()) {
             selectedOrder = state.orders.first()
             data = state.orders
+        } else {
+            selectedOrder = null
+            data = emptyList()
         }
     }
     LaunchedEffect(event) {
         when (event) {
             is OrdersViewModel.UiEvent.OrderUpdated -> {
                 scope.launch {
-                    snackBarHostState.showSnackbar(event.message)
+                    snackBarHostState.showSnackbar(
+                        event.message,
+                        duration = SnackbarDuration.Short,
+                        withDismissAction = true
+                    )
                 }
             }
 
             is OrdersViewModel.UiEvent.Error -> {
                 scope.launch {
-                    snackBarHostState.showSnackbar(event.message)
+                    snackBarHostState.showSnackbar(
+                        event.message,
+                        duration = SnackbarDuration.Short,
+                        withDismissAction = true
+                    )
                 }
             }
 
-            OrdersViewModel.UiEvent.Idle -> {}
+            is OrdersViewModel.UiEvent.Idle -> {
+                if (event.message.isNotEmpty()) {
+                    scope.launch {
+                        snackBarHostState.showSnackbar(
+                            event.message,
+                            duration = SnackbarDuration.Short,
+                            withDismissAction = true
+                        )
+                    }
+                }
+            }
         }
         vm.cleanEvent()
     }
@@ -117,67 +142,69 @@ fun OrdersScreen(
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 16.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.weight(0.5f)
-                    ) {
-                        var searchText by remember { mutableStateOf("") }
-                        OutlinedTextField(
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                            value = searchText,
-                            onValueChange = {
-                                searchText = it
-                                data = state.orders.filter { order ->
-                                    order.clientName.contains(searchText, ignoreCase = true) ||
-                                            order.id.toString()
-                                                .contains(searchText, ignoreCase = true)
-
-                                }
-                            },
-                            label = {
-                                Text(
-                                    "Ingrese Cliente / Vendedor",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            },
-                            singleLine = true,
-                            trailingIcon = {
-                                Icon(
-                                    imageVector = Icons.Default.Search,
-                                    contentDescription = "Search"
-                                )
+                Column {
+                    var searchText by remember { mutableStateOf("") }
+                    FilterChipStatus { orderState -> vm.updateFilterState(orderState.state) }
+                    OutlinedTextField(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                        value = searchText,
+                        onValueChange = {
+                            searchText = it
+                            data = state.orders.filter { order ->
+                                order.clientName.contains(searchText, ignoreCase = true) ||
+                                        order.id.toString()
+                                            .contains(searchText, ignoreCase = true) ||
+                                        order.userName.contains(searchText, ignoreCase = true)
                             }
-                        )
-                        LazyColumn {
-                            itemsIndexed(data) { index, order ->
-                                OrderCard(order) { selectedOrder = order }
-                                if (index == data.lastIndex && state.hasMore && !state.updatingData) {
-                                    LaunchedEffect(Unit) {
-                                        vm.loadNextPage()
-                                    }
-                                }
-                            }
+                        },
+                        label = {
+                            Text(
+                                "Ingrese Cliente / Vendedor",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        },
+                        singleLine = true,
+                        trailingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Search"
+                            )
                         }
-                    }
-
+                    )
+                    LoadingIndicator(enabled = state.updatingData)
                     AnimatedVisibility(
-                        modifier = Modifier.weight(0.5f),
-                        visible = true,
+                        visible = selectedOrder != null && !state.updatingData,
                         enter = slideInHorizontally(initialOffsetX = { it }),
                         exit = slideOutHorizontally(targetOffsetX = { it })
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .padding(8.dp)
-                                .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
-                                .padding(8.dp)
+                        Row(
+                            modifier = Modifier.fillMaxSize()
+                                .padding(horizontal = 8.dp, vertical = 16.dp)
                         ) {
-                            selectedOrder?.let {
-                                OrderDetailCard(it) { orderUpdated ->
-                                    vm.updateOrder(orderUpdated)
+                            LazyColumn(
+                                modifier = Modifier.weight(0.5f)
+                            ) {
+                                itemsIndexed(data) { index, order ->
+                                    OrderCard(order) { selectedOrder = order }
+                                    if (index == data.lastIndex && state.hasMore && !state.updatingData) {
+                                        LaunchedEffect(Unit) {
+                                            vm.loadNextPage()
+                                        }
+                                    }
+                                }
+                            }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .padding(8.dp)
+                                    .border(1.dp, Color.Gray, RoundedCornerShape(8.dp))
+                                    .padding(8.dp)
+                                    .weight(0.5f),
+                            ) {
+                                selectedOrder?.let {
+                                    OrderDetailCard(it) { orderUpdated ->
+                                        vm.updateOrder(orderUpdated)
+                                    }
                                 }
                             }
                         }
@@ -188,8 +215,31 @@ fun OrdersScreen(
     }
 }
 
-@Preview
 @Composable
-fun OrdersScreenPreview() {
-    OrdersScreen { }
+fun FilterChipStatus(
+    onStatusSelected: (OrderStatus) -> Unit
+) {
+    // Estado interno: qué filtro está seleccionado
+    var selectedStatus by remember { mutableStateOf<OrderStatus>(OrderStatus.Pending) }
+
+    // Lista de opciones
+    val statuses = listOf(OrderStatus.Pending, OrderStatus.InProgress, OrderStatus.Completed)
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(18.dp)
+    ) {
+        statuses.forEach { status ->
+            FilterChip(
+                selected = selectedStatus == status,
+                onClick = {
+                    selectedStatus = status
+                    onStatusSelected(status)
+                },
+                label = { Text(status.state) }
+            )
+        }
+    }
 }
