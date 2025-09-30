@@ -73,7 +73,7 @@ class OrdersViewModel(
                         updatingData = false
                     )
                 }
-                _event.value = UiEvent.Idle("Ordenes cargadas correctamente")
+                updateData.ifEmpty { _event.value = UiEvent.Idle("Sin pedidos para mostrar") }
                 println("Orders: $updateData")
             } catch (e: Exception) {
                 _state.update { it.copy(updatingData = false, error = e.message) }

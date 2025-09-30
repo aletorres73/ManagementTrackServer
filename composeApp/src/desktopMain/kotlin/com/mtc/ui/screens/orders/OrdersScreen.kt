@@ -43,7 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mtc.domain.entities.OrderStatus
-import com.mtc.ui.common.LoadingIndicator
 import com.mtc.ui.common.Screen
 import com.mtc.ui.screens.viewmodels.OrdersViewModel
 import kotlinx.coroutines.launch
@@ -171,9 +170,9 @@ fun OrdersScreen(
                             )
                         }
                     )
-                    LoadingIndicator(enabled = state.updatingData)
+//                    LoadingIndicator(enabled = state.updatingData)
                     AnimatedVisibility(
-                        visible = selectedOrder != null && !state.updatingData,
+                        visible = selectedOrder != null /*&& !state.updatingData*/,
                         enter = slideInHorizontally(initialOffsetX = { it }),
                         exit = slideOutHorizontally(targetOffsetX = { it })
                     ) {
