@@ -57,10 +57,6 @@ class OrderService(private val db: FirebaseFirestore) {
             val items = snapshot.documents.mapNotNull { doc ->
                 try {
                     doc.data<OrderRemoteResult>()
-                    /*                   OrderRemoteResult(
-                                           clientId = doc.get("Cliente Id") ?: "",
-                                           clientName = doc.get("Razon Social") ?: ""
-                                       )*/
                 } catch (e: Exception) {
                     Log.e("firestore", "Error on fetchOrders: $e")
                     null

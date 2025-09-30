@@ -24,23 +24,41 @@ class OrdersViewModel(
     private val _state = MutableStateFlow(UiState())
     val state = _state.asStateFlow()
 
+    sealed class UiEvent(open val message: String) {
+        data object Idle : UiEvent("")
+        data object OrderUpdated : UiEvent("Pedido actualizado correctamente")
+        data class Error(override val message: String) : UiEvent("Error al actualizar el pedido")
+    }
+
+    private val _event = MutableStateFlow<UiEvent>(UiEvent.Idle)
+    val event = _event.asStateFlow()
+
     init {
         getOrdersUseCase.resetPagination()
-        loadNextPage()
+        fetchOrders(clear = true) // ✅ primera carga = limpiar
     }
-    /*todo  setear comentarios */
-    /*todo boton actualizar order detail */
 
-    private fun loadNextPage() {
+    fun loadNextPage() {
         if (!_state.value.hasMore || _state.value.updatingData) return
+        fetchOrders(clear = false) // ✅ acumula datos
+    }
 
+    private fun refresh() {
+        getOrdersUseCase.resetPagination()
+        fetchOrders(clear = true) // ✅ reemplaza datos
+    }
+
+    private fun fetchOrders(clear: Boolean) {
         viewModelScope.launch {
             _state.update { it.copy(updatingData = true) }
             try {
                 val (newData, hasMore) = getOrdersUseCase()
-                val data = _state.value.orders.toMutableList()
-                data.addAll(newData)
-                val updateData = data.toList()
+
+                val updateData = if (clear) {
+                    newData // 🔹 reemplaza
+                } else {
+                    _state.value.orders + newData // 🔹 acumula
+                }
 
                 _state.update {
                     it.copy(
@@ -62,8 +80,9 @@ class OrdersViewModel(
             _state.update { it.copy(updatingData = true) }
             val result = getOrdersUseCase.updateOrder(order)
             if (result) {
+                _event.value = UiEvent.OrderUpdated
                 _state.update { it.copy(updatingData = false) }
-                loadNextPage()
+                refresh()
             } else {
                 _state.update {
                     it.copy(
@@ -71,11 +90,17 @@ class OrdersViewModel(
                         error = "Error al actualizar el pedido"
                     )
                 }
+                _event.value = UiEvent.Error(_state.value.error.toString())
             }
         }
     }
 
-    fun cleanError() {
+    private fun cleanError() {
         _state.update { it.copy(error = null) }
+    }
+
+    fun cleanEvent() {
+        _event.value = UiEvent.Idle
+        cleanError()
     }
 }
