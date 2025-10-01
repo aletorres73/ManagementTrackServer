@@ -96,7 +96,7 @@ fun OrderDetailCard(order: OrderModel, onUpdateOrder: (OrderModel) -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.primaryContainer)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
                 .padding(vertical = 6.dp, horizontal = 8.dp)
         ) {
             Text("Artículo", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
